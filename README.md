@@ -41,7 +41,7 @@ Operations runbook: `OPERATIONS.md`.
 
 ## See it in action
 
-[![An MCP client updates a page; the change shows on the site and in the manager log](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/09-write-update.webp)](https://github.com/elcreator/videoassets/blob/main/evo-mcp/09-write-update.mp4)
+[![An MCP client updates a page; the change shows on the site and in the manager log](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/09-write-update.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/09-write-update.mp4)
 
 More: [all 20 demo clips](https://github.com/elcreator/videoassets/blob/main/evo-mcp/README.md)
 
@@ -99,7 +99,7 @@ Generated classes are placed in `core/custom/app/Mcp/...`.
 5. Optional async:
 - set `queue.driver=stask`, ensure `sTask` installed, use dispatch endpoint for long-running jobs.
 
-[![MCP over the manager session](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/15-manager-session-route.webp)](https://github.com/elcreator/videoassets/blob/main/evo-mcp/15-manager-session-route.mp4)
+[![MCP over the manager session](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/15-manager-session-route.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/15-manager-session-route.mp4)
 
 ## Personal access tokens (default API auth)
 Since this version the API endpoint needs **no extra packages**: a manager user creates a
@@ -135,9 +135,9 @@ bindings, also gated by `security.enable_code_tools` and a snippet/plugin/module
 `auth.mode` in `core/custom/config/cms/settings/eMCP.php` selects `pat` (default), `sapi_jwt`
 (seiger/sapi JWT, now also impersonating the JWT user) or `none`.
 
-[![Creating a personal access token](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/02-create-token.webp)](https://github.com/elcreator/videoassets/blob/main/evo-mcp/02-create-token.mp4)
+[![Creating a personal access token](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/02-create-token.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/02-create-token.mp4)
 
-[![Revoking a token](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/14-revoke-token.webp)](https://github.com/elcreator/videoassets/blob/main/evo-mcp/14-revoke-token.mp4)
+[![Revoking a token](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/14-revoke-token.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/14-revoke-token.mp4)
 
 ### Write tools
 `evo.write.content.update|create|publish`, `evo.write.elements.save`, `evo.write.cache.clear`
@@ -146,9 +146,9 @@ matching manager action (`save_document`, `publish_document`, `save_chunk`, `new
 document-group access, element locks, fires the same `OnBefore*FormSave`/`On*FormSave` events
 and writes a `manager_log` row, so an admin sees API changes next to browser ones.
 
-[![Creating and publishing a document](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/10-write-create-publish.webp)](https://github.com/elcreator/videoassets/blob/main/evo-mcp/10-write-create-publish.mp4)
+[![Creating and publishing a document](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/10-write-create-publish.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/10-write-create-publish.mp4)
 
-[![Saving a chunk and clearing the cache](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/11-write-elements-cache.webp)](https://github.com/elcreator/videoassets/blob/main/evo-mcp/11-write-elements-cache.mp4)
+[![Saving a chunk and clearing the cache](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/11-write-elements-cache.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/11-write-elements-cache.mp4)
 
 ### Tools from other extras
 An extra contributes tools by implementing `EvolutionCMS\eMCP\Contracts\ToolProvider` and
@@ -255,9 +255,9 @@ Expected:
 - `MCP-Session-Id` present in response headers.
 - stable HTTP `405` on `GET`.
 
-[![Connecting the MCP Inspector with a token](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/03-inspector-connect.webp)](https://github.com/elcreator/videoassets/blob/main/evo-mcp/03-inspector-connect.mp4)
+[![Connecting the MCP Inspector with a token](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/03-inspector-connect.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/03-inspector-connect.mp4)
 
-[![tools/list](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/04-tools-list.webp)](https://github.com/elcreator/videoassets/blob/main/evo-mcp/04-tools-list.mp4)
+[![tools/list](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/04-tools-list.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/04-tools-list.mp4)
 
 ## Register MCP Servers (Evo style)
 Unlike Laravel default `routes/ai.php`, eMCP registers servers from config.
@@ -298,9 +298,9 @@ Notes:
 - API access (via sApi): JWT scopes (`mcp:read`, `mcp:call`, `mcp:admin`)
 - Domain reads (`evo.content.*`, `evo.model.*`) are read-only by default
 
-[![Scope enforcement: a read-only token cannot write](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/12-scope-enforcement.webp)](https://github.com/elcreator/videoassets/blob/main/evo-mcp/12-scope-enforcement.mp4)
+[![Scope enforcement: a read-only token cannot write](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/12-scope-enforcement.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/12-scope-enforcement.mp4)
 
-[![Write tools switched off in the settings](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/13-write-tools-disabled.webp)](https://github.com/elcreator/videoassets/blob/main/evo-mcp/13-write-tools-disabled.mp4)
+[![Write tools switched off in the settings](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/13-write-tools-disabled.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/13-write-tools-disabled.mp4)
 
 ## Ecosystem Interop
 eMCP is the MCP platform layer for the Evo ecosystem:
@@ -318,9 +318,9 @@ This keeps the core declarative and neutral: one MCP foundation for multiple orc
 - TV-aware queries via structured `with_tvs`, `tv_filters`, `tv_order`
 - `evo.model.list|get` implemented with per-model explicit allowlist projection and sensitive-field defense-in-depth blacklist
 
-[![Reading content: tree, search, get](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/05-read-content.webp)](https://github.com/elcreator/videoassets/blob/main/evo-mcp/05-read-content.mp4)
+[![Reading content: tree, search, get](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/05-read-content.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/05-read-content.mp4)
 
-[![TV-aware search and tree navigation](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/06-read-tvs-navigation.webp)](https://github.com/elcreator/videoassets/blob/main/evo-mcp/06-read-tvs-navigation.mp4)
+[![TV-aware search and tree navigation](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/06-read-tvs-navigation.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/06-read-tvs-navigation.mp4)
 
 ## Artisan Commands
 From Laravel MCP (available via eMCP adapter):
@@ -335,9 +335,9 @@ php artisan mcp:start content-local
 
 For `mcp:start content-local`, first enable `content-local` in `core/custom/config/mcp.php` and disable conflicting server entries if they expose identical tool names.
 
-[![Token and server commands](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/16-artisan-token-commands.webp)](https://github.com/elcreator/videoassets/blob/main/evo-mcp/16-artisan-token-commands.mp4)
+[![Token and server commands](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/16-artisan-token-commands.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/16-artisan-token-commands.mp4)
 
-[![Scaffolding a custom MCP server](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/17-scaffold-custom-server.webp)](https://github.com/elcreator/videoassets/blob/main/evo-mcp/17-scaffold-custom-server.mp4)
+[![Scaffolding a custom MCP server](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/17-scaffold-custom-server.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/17-scaffold-custom-server.mp4)
 
 ### Third-party servers
 
@@ -365,7 +365,7 @@ eMCP operational commands:
 - `composer run benchmark:leaderboard`
 - `composer run test:integration:clean-install`
 
-[![The custom tool in an MCP client](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/18-custom-tool-in-inspector.webp)](https://github.com/elcreator/videoassets/blob/main/evo-mcp/18-custom-tool-in-inspector.mp4)
+[![The custom tool in an MCP client](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/18-custom-tool-in-inspector.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/18-custom-tool-in-inspector.mp4)
 
 ## Repository Checks (for first run in package workspace)
 If you are validating this repository directly:
@@ -439,7 +439,7 @@ CI release note:
 If `queue.driver=stask` and `sTask` is installed, eMCP can run long MCP calls via worker `emcp_dispatch`.
 If sTask is missing, fallback behavior follows `queue.failover` (`sync` or `fail`).
 
-[![Async dispatch through sTask](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/19-async-dispatch.webp)](https://github.com/elcreator/videoassets/blob/main/evo-mcp/19-async-dispatch.mp4)
+[![Async dispatch through sTask](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/19-async-dispatch.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/19-async-dispatch.mp4)
 
 ## Security Notes
 - Keep secrets in `.env` or `core/custom/config/*`.
@@ -457,13 +457,13 @@ Security release checklist: `SECURITY_CHECKLIST.md`.
 Threat model: `THREAT_MODEL.md`.
 Architecture freeze: `ARCHITECTURE_FREEZE_CHECKLIST.md`.
 
-[![Rate limit and the audit log](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/20-rate-limit-audit-log.webp)](https://github.com/elcreator/videoassets/blob/main/evo-mcp/20-rate-limit-audit-log.mp4)
+[![Rate limit and the audit log](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/20-rate-limit-audit-log.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/20-rate-limit-audit-log.mp4)
 
 ## Demo clips
 
-- [MCP settings](https://github.com/elcreator/videoassets/blob/main/evo-mcp/01-mcp-settings.mp4)
-- [Reading elements](https://github.com/elcreator/videoassets/blob/main/evo-mcp/07-read-elements.mp4)
-- [Users and other models](https://github.com/elcreator/videoassets/blob/main/evo-mcp/08-read-users-models.mp4)
+- [MCP settings](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/01-mcp-settings.mp4)
+- [Reading elements](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/07-read-elements.mp4)
+- [Users and other models](https://raw.githubusercontent.com/elcreator/videoassets/main/evo-mcp/08-read-users-models.mp4)
 
 ## License
 MIT (`LICENSE`).
