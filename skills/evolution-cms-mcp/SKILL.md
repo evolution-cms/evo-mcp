@@ -163,6 +163,9 @@ Other Evo extras add their own tools to the same server, named after the extra
 | `aimage.*` | `elcreator/aimage`: AI image generation, editing, upscaling | `aimage` |
 | `amount.*` | `elcreator/amount`: Google Drive, Dropbox, S3, own-computer storage | `amount` |
 | `adataforseo.*` | `elcreator/adataforseo`: index coverage, SEO audit, page matrix, rankings, fixes, drafts, job starts, undo | `adataforseo` |
+| `afina.*` | `elcreator/afina`: shop integrations, payments and deliveries | `afina` |
+| `avoucher.*` | `elcreator/avoucher`: gift cards and promo code campaigns | `avoucher` |
+| `adolibarr.*` | `elcreator/adolibarr`: Dolibarr order export, connection and mappings | `adolibarr` |
 
 The `adataforseo` skill covers `adataforseo.create_draft`, `adataforseo.start_job`
 and `adataforseo.undo_change`, including previews, estimates, budgets and permissions.
@@ -172,6 +175,11 @@ unknown prefix, read the tool descriptions and apply the same rules: discover
 first, confirm destructive calls, poll background work. The skills are available
 together from the `evolution-cms` Claude Code plugin marketplace
 (`claude plugin marketplace add evolution-cms/evo-mcp`).
+
+A marketplace skill provides instructions for the client. Check the connected site's
+`tools/list` for the extra's tools, following `nextCursor` when present. A missing
+prefix can mean the extra is absent, its tool provider is disabled, or the token's
+manager lacks permission.
 
 ## Extending With Your Own Tools
 
@@ -207,7 +215,7 @@ extra to the marketplace. Full contract and a template: [references/extending.md
 | HTTP `403` `tool_denied` | Write, destructive or code switch is off, or the tool is in `deny_tools` | Turn the switch on in MCP settings |
 | HTTP `403` `permission_denied` | User lacks the Evo permission the tool requires | Grant it to the role, or use another account |
 | A snippet or plugin save is refused | Code tools disabled, or no `save_snippet`/`save_plugin` | Enable code tools and add `mcp:code` |
-| An extra's tools are absent | Extra not installed, or its permission missing | Install the extra; see its skill |
+| An extra's tools are absent | Installation, tool registration or permissions | Check the site's installed extras, tool settings and manager permissions before requesting an install |
 | JSON-RPC `-32602` with a `permission` message | Missing manager permission (`save_document`, `publish_document`, ...) | Ask an admin to grant it |
 | JSON-RPC `-32602` with a `lock` message | The element is open in someone's manager | Ask the user to close it, then retry |
 | JSON-RPC `-32602` other | Invalid arguments (missing `limit`, unknown TV, bad operator) | Read the message, fix the argument, see `references/core-tools.md` |
