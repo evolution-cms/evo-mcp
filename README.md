@@ -177,6 +177,14 @@ EVO_EXTRAS=elcreator/aimage AIMAGE_API_KEY=... docker compose up --build   # wit
 docker/smoke.sh                             # runs an end-to-end check against it
 ```
 
+### Building an offline Evo bundle with Extras
+
+In GitHub Actions, open **Evo Extras offline bundle**, select **Run workflow**, and enter a comma-separated list such as `elcreator/aimage,elcreator/adataforseo` in `EVO_EXTRAS`. The workflow runs only on manual dispatch. The default target is Evo `3.5.x` on PHP 8.3. You can select a branch or release tag and the target PHP version.
+
+The workflow resolves the selected packages and their dependencies into `core/vendor`. It exports the Evo site tree as `evo-extras-offline.tar.gz` with its Composer manifests and lock file, then tests that archive with the container network disabled. Download the `evo-extras-offline` artifact and extract it into the target document root. For CLI installation, run `php cli-install.php --skipComposer=y` from `install/`, then run `php artisan package:discover` and `php artisan migrate --force` from `core/`.
+
+The selected Extras may require their own runtime settings or a provider-specific asset publish step. Configure secrets on the target server.
+
 ### Claude Code skills
 The repository is a Claude Code plugin marketplace. Its skills teach an agent how to use the
 tools: `emcp` (documents, elements, users, cache, extending) and the extras' own plugins.

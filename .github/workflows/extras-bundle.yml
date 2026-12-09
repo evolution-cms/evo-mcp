@@ -1,0 +1,94 @@
+name: Evo Extras offline bundle
+
+on:
+  workflow_dispatch:
+    inputs:
+      EVO_EXTRAS:
+        description: 'Enter comma-separated Composer package names, for example elcreator/aimage,elcreator/adataforseo. Download the tested offline bundle from the run summary.'
+        required: true
+        type: string
+      evo_branch:
+        description: Evo branch or release tag
+        default: 3.5.x
+        required: true
+        type: string
+      php_version:
+        description: PHP version for dependency resolution and the offline test
+        default: '8.3'
+        type: choice
+        options:
+          - '8.3'
+          - '8.4'
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    env:
+      EVO_EXTRAS: ${{ inputs.EVO_EXTRAS }}
+      EVO_BRANCH: ${{ inputs.evo_branch }}
+      PHP_IMAGE: php:${{ inputs.php_version }}-apache
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Evo and the selected Extras
+        run: |
+          docker build --target extras-bundle \
+            --build-arg EVO_EXTRAS --build-arg EVO_BRANCH --build-arg PHP_IMAGE \
+            --tag evo-extras-bundle:ci docker
+
+      - name: Export offline bundle
+        run: |
+          set -euo pipefail
+          container=$(docker create evo-extras-bundle:ci)
+          trap 'docker rm "$container" >/dev/null' EXIT
+          docker cp "$container":/var/www/html/. - | gzip > evo-extras-offline.tar.gz
+          sha256sum evo-extras-offline.tar.gz > evo-extras-offline.tar.gz.sha256
+
+      - name: Install exported bundle without network
+        run: |
+          docker run --rm --network none \
+            -e EVO_EXTRAS \
+            -v "$PWD/evo-extras-offline.tar.gz:/bundle.tar.gz:ro" \
+            --entrypoint bash evo-extras-bundle:ci /tmp/verify-extras-bundle.sh /bundle.tar.gz
+
+      - name: Upload the tested offline bundle
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: evo-extras-offline
+          path: |
+            evo-extras-offline.tar.gz
+            evo-extras-offline.tar.gz.sha256
+          if-no-files-found: error
+
+      - name: Show offline installation instructions
+        env:
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+        run: |
+          {
+            printf '## Install the Evo Extras bundle offline\n\n'
+            printf 'Download and unpack the [evo-extras-offline artifact](%s).\n\n' "$ARTIFACT_URL"
+            cat <<'SUMMARY'
+          From the directory containing the downloaded files, verify the archive and extract it into an empty document root:
+
+          ```bash
+          sha256sum -c evo-extras-offline.tar.gz.sha256
+          tar -xzf evo-extras-offline.tar.gz -C /path/to/document-root
+          ```
+
+          From the document root, install Evo and apply the bundled Extras' migrations:
+
+          ```bash
+          cd install
+          php cli-install.php --skipComposer=y
+          cd ../core
+          php artisan package:discover
+          php artisan migrate --force
+          ```
+
+          Open `/manager/` and sign in with the administrator account created during installation. Set any required runtime credentials on the target server.
+          SUMMARY
+          } >> "$GITHUB_STEP_SUMMARY"

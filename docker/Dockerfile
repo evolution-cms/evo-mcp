@@ -4,7 +4,8 @@
 #
 # Site:     http://localhost:8080/            manager: http://localhost:8080/manager/ (admin / 123456)
 # MCP:      http://localhost:8080/mcp/content  token: printed at first start, also in /var/www/html/core/storage/emcp-token.txt
-FROM php:8.3-apache
+ARG PHP_IMAGE=php:8.3-apache
+FROM ${PHP_IMAGE} AS base
 
 ARG EVO_BRANCH=3.5.x
 
@@ -30,9 +31,19 @@ WORKDIR /var/www/html
 
 # Core checkout + core dependencies are baked into the image; site install happens at first start.
 RUN git clone --depth 1 --branch "${EVO_BRANCH}" https://github.com/evolution-cms/evolution.git /tmp/evo \
-    && cp -a /tmp/evo/. /var/www/html/ && rm -rf /tmp/evo \
+    && rm -rf /tmp/evo/.git && cp -a /tmp/evo/. /var/www/html/ && rm -rf /tmp/evo \
     && cp ht.access .htaccess \
     && cd core && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+FROM base AS extras-bundle
+
+ARG EVO_EXTRAS
+COPY prepare-extras.php /tmp/prepare-extras.php
+RUN cd core && php /tmp/prepare-extras.php "$EVO_EXTRAS" \
+    && rm -f storage/cache/env.php storage/bootstrap/packages.php storage/bootstrap/services.php
+COPY verify-extras-bundle.sh /tmp/verify-extras-bundle.sh
+
+FROM base AS development
 
 COPY entrypoint.sh /usr/local/bin/evo-entrypoint.sh
 RUN chmod +x /usr/local/bin/evo-entrypoint.sh
