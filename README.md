@@ -124,6 +124,8 @@ bearer_token_env_var = "EXAMPLE_COM_MCP_TOKEN"
 
 Use a separate connection name and token environment variable for each site. **Tools → MCP tokens** generates both from the endpoint hostname.
 
+ChatGPT and other chats that cannot send a fixed token can sign in through OAuth instead: see [OAuth sign-in](docs/oauth.md).
+
 Scopes narrow a token, never widen the user: `mcp:read` (list/read), `mcp:call` (read-only
 tools), `mcp:write` (`evo.write.*` tools, also gated by `security.enable_write_tools`),
 `mcp:destructive` (extension tools that delete data, also gated by

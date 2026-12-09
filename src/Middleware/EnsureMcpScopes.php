@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace EvolutionCMS\eMCP\Middleware;
 
 use Closure;
+use EvolutionCMS\eMCP\Services\OAuthBridge;
 use EvolutionCMS\eMCP\Services\ScopePolicy;
 use EvolutionCMS\eMCP\Support\JsonRpcPayload;
 use EvolutionCMS\eMCP\Support\TransportError;
@@ -24,7 +25,8 @@ class EnsureMcpScopes
             return $next($request);
         }
 
-        if (!(bool)config('cms.settings.eMCP.auth.require_scopes', true)) {
+        $oauth = $request->attributes->get('emcp.auth.mode') === 'oauth';
+        if (!$oauth && !(bool)config('cms.settings.eMCP.auth.require_scopes', true)) {
             return $next($request);
         }
 
@@ -46,25 +48,26 @@ class EnsureMcpScopes
         // Deny by default: unknown methods require admin scope unless explicitly mapped.
         $requiredScope = $requiredScope ?? 'mcp:admin';
 
-        if (!$this->scopePolicy->requestHasScope($request, $requiredScope)) {
-            return $this->denied($request, $requiredScope);
-        }
-
-        $request->attributes->set('emcp.required_scope', $requiredScope);
-
         $toolName = JsonRpcPayload::toolName($request);
-        foreach ($toolName !== null ? $this->scopePolicy->resolveToolScopes($toolName, JsonRpcPayload::toolArguments($request)) : [] as $toolScope) {
-            if (!$this->scopePolicy->requestHasScope($request, $toolScope)) {
-                return $this->denied($request, $toolScope);
-            }
+        $toolScopes = $toolName === null ? [] : $this->scopePolicy->resolveToolScopes($toolName, JsonRpcPayload::toolArguments($request));
+        $missing = array_values(array_filter(array_unique([$requiredScope, ...$toolScopes]),
+            fn(string $scope): bool => !$this->scopePolicy->requestHasScope($request, $scope)));
+        if ($missing !== []) {
+            return $this->denied($request, $missing, $oauth);
         }
+        $request->attributes->set('emcp.required_scope', $requiredScope);
 
         return $next($request);
     }
 
-    private function denied(Request $request, string $scope): JsonResponse
+    /**
+     * @param  non-empty-array<int, string>  $missing
+     */
+    private function denied(Request $request, array $missing, bool $oauth): JsonResponse
     {
-        return TransportError::response($request, 403, 'scope_denied', "Scope denied: this call requires the [{$scope}] scope.");
+        $headers = $oauth ? OAuthBridge::headers($request, 'insufficient_scope', $missing) : [];
+
+        return TransportError::response($request, 403, 'scope_denied', "Scope denied: this call requires the [{$missing[0]}] scope.", $headers);
     }
 
     private function hasAuthContext(Request $request): bool

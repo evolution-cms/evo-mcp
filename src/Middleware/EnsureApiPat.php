@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace EvolutionCMS\eMCP\Middleware;
 
 use Closure;
+use EvolutionCMS\eMCP\Services\OAuthBridge;
 use EvolutionCMS\eMCP\Services\TokenService;
 use EvolutionCMS\eMCP\Support\TransportError;
 use Illuminate\Http\Request;
@@ -26,12 +27,16 @@ class EnsureApiPat
     {
         $plaintext = $this->bearerToken($request);
         if ($plaintext === null) {
-            return TransportError::response($request, 401, 'unauthenticated', 'Unauthenticated');
+            return TransportError::response($request, 401, 'unauthenticated', 'Unauthenticated', OAuthBridge::headers($request));
+        }
+
+        if (str_starts_with($plaintext, 'eoas_') && OAuthBridge::authenticate($request, $plaintext)) {
+            return $next($request);
         }
 
         $token = $this->tokens->resolve($plaintext);
         if ($token === null) {
-            return TransportError::response($request, 401, 'invalid_token', 'Invalid or expired token');
+            return TransportError::response($request, 401, 'invalid_token', 'Invalid or expired token', OAuthBridge::headers($request, 'invalid_token'));
         }
 
         $request->attributes->set('emcp.auth.mode', 'pat');
