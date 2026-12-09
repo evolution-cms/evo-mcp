@@ -173,6 +173,19 @@ Uninstall uses Evo's Composer removal workflow and refreshes package discovery. 
 
 On Evo versions with Composer rollback, a failed dependency update triggers restoration of the previous Composer manifest, lock file and dependencies. For failures during asset publishing or migrations, use the failing step and its log to diagnose the partial installation.
 
+#### Credentials for automated installation
+
+Set `EMCP_EXTRAS_ENV_KEYS` in the worker's environment to the comma-separated variable names the Extra expects. Set `EMCP_EXTRAS_ENV_FILE` to an optional dotenv file readable by the worker. Nonempty process values take precedence. The worker stops before claiming a task if a selected value is missing. eMCP passes selected values to child processes through their environment and masks exact matches in the stored Evo task diagnostics.
+
+```bash
+cd core
+EMCP_EXTRAS_ENV_KEYS=AIMAGE_API_KEY \
+EMCP_EXTRAS_ENV_FILE=/run/secrets/evo-extras.env \
+php artisan system:task-worker --once
+```
+
+In the service or container that runs the Evo scheduler, configure the same environment variables and mount the dotenv file read-only. Evo also loads the site's own `core/custom/.env` or root `.env`. Use the site's runtime environment for credentials the Extra needs after installation. aIMage reads `AIMAGE_API_KEY`; Extras whose credential readers only use Manager settings need their own ENV support. Keep the values in deployment configuration or a secrets manager and send package names and versions through MCP. For Composer repository authentication, use Composer's `COMPOSER_AUTH` or its private `auth.json`.
+
 ### Tools from other extras
 An extra contributes tools by implementing `EvolutionCMS\eMCP\Contracts\ToolProvider` and
 registering it in its service provider's `boot()`:

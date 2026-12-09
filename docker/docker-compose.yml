@@ -14,6 +14,8 @@ services:
       EVO_EXTRAS: ${EVO_EXTRAS:-}
       # Passed through for extras that read it (e.g. aIMage's site-wide key)
       AIMAGE_API_KEY: ${AIMAGE_API_KEY:-}
+      EMCP_EXTRAS_ENV_KEYS: ${EMCP_EXTRAS_ENV_KEYS:-}
+      EMCP_EXTRAS_ENV_FILE: ${EMCP_EXTRAS_ENV_FILE:-}
     volumes:
       # The package under test, symlinked into core/vendor so edits are live (no rebuild needed).
       - ..:/package
