@@ -1,9 +1,9 @@
 ---
 name: evolution-cms-mcp
-description: Manages Evolution CMS sites through eMCP tools - documents, TVs, templates, chunks, users, cache. Use for Evo site edits or Evo MCP extensions. Do NOT use for other CMSs or Evo core development.
+description: Manages Evolution CMS sites through eMCP tools, including documents, TVs, templates, chunks, users and cache. Use for Evo site edits, checking site Extras or working with Evo MCP extensions.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   compatibility: Evolution CMS 3.5.2+, PHP 8.3+, evolution-cms/emcp with an MCP client that speaks Streamable HTTP (Claude Code, Codex, Cursor)
   author: Evolution CMS team <dmi3yy@gmail.com>
   tags:
@@ -39,8 +39,8 @@ Evolution CMS, or add MCP tools to an Evo extra.
 
 Do NOT use for other CMSs, for changing Evo core or extra source code in a
 repository (edit the files directly), for running arbitrary SQL or PHP, for
-reading passwords or tokens, for acting as another user, or for server
-administration (install, deploy, database backups).
+reading passwords or tokens, for acting as another user, or for host
+administration (CMS installation, deployment and database backups).
 
 ## Prerequisites
 
@@ -180,6 +180,21 @@ A marketplace skill provides instructions for the client. Check the connected si
 `tools/list` for the extra's tools, following `nextCursor` when present. A missing
 prefix can mean the extra is absent, its tool provider is disabled, or the token's
 manager lacks permission.
+
+## Checking Extras Before Installation
+
+When the site exposes the optional Extras admin API and your client supports direct
+JSON-RPC, call `admin/extras/list` on the site's MCP endpoint. It requires `mcp:admin`
+and the Evo package-management permissions. If the method or permissions are
+unavailable, report that you could not verify the site's catalog.
+
+Match the requested Composer name against `package` and any requested version against
+`versions`. Submit an explicitly requested `admin/extras/install` only for a matching
+entry and version. Check `installed` and `installed_version` first to avoid reinstalling
+the requested version. An absent entry leaves the installation status unknown because
+the list only covers catalog packages. A catalog match is eligible for submission.
+Poll `admin/extras/status` with the returned `uuid` before reporting installation success.
+After success, refresh `tools/list` to check which tools the current token can call.
 
 ## Extending With Your Own Tools
 
