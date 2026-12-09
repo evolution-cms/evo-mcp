@@ -7,6 +7,7 @@ namespace EvolutionCMS\eMCP\Http\Controllers;
 use EvolutionCMS\eMCP\Support\ToolContract;
 
 use EvolutionCMS\eMCP\Services\AuditLogger;
+use EvolutionCMS\eMCP\Services\ExtrasAdmin;
 use EvolutionCMS\eMCP\Services\SecurityPolicy;
 use EvolutionCMS\eMCP\Services\ServerRegistry;
 use EvolutionCMS\eMCP\Services\ToolListNotifications;
@@ -99,6 +100,12 @@ class McpManagerController
         }
 
         try {
+            if (str_starts_with($auditMethod, 'admin/extras/') && ExtrasAdmin::handles($auditMethod)) {
+                $response = app(ExtrasAdmin::class)->handle($request, $auditMethod);
+
+                return $this->finalizeResponse($request, $response, $server, $auditMethod, $startedAt);
+            }
+
             [$response, $mcpServer] = $this->runServer($request, $serverClass);
         } catch (\Throwable $e) {
             $this->logInternalError($request, $server, $auditMethod, $e);
