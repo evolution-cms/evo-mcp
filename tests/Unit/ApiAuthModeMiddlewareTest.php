@@ -235,6 +235,7 @@ namespace {
     require_once __DIR__ . '/../../src/Support/TransportError.php';
     require_once __DIR__ . '/../../src/Support/JsonRpcPayload.php';
     require_once __DIR__ . '/../../src/Services/ScopePolicy.php';
+    require_once __DIR__ . '/../../src/Services/OAuthBridge.php';
     require_once __DIR__ . '/../../src/Middleware/EnsureApiJwt.php';
     require_once __DIR__ . '/../../src/Middleware/EnsureMcpScopes.php';
 
@@ -292,6 +293,12 @@ namespace {
         $next
     );
     assertTrue($scopesDisabledResponse->getStatusCode() === 209, 'require_scopes=false must bypass EnsureMcpScopes');
+
+    $oauthRequest = new Request('{"jsonrpc":"2.0","method":"tools/call"}', ['server' => 'content']);
+    $oauthRequest->attributes->set('emcp.auth.mode', 'oauth');
+    $oauthRequest->attributes->set('emcp.auth.user_id', 123);
+    $oauthRequest->attributes->set('emcp.auth.scopes', ['mcp:read']);
+    assertTrue($scopeMiddleware->handle($oauthRequest, $next)->getStatusCode() === 403, 'OAuth scopes must stay enforced');
 
     $configValues['cms.settings.eMCP.auth.require_scopes'] = true;
     $deniedRequest = new Request('{"jsonrpc":"2.0","method":"tools/call"}', ['server' => 'content']);

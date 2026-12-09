@@ -13,7 +13,8 @@ final class TransportError
         Request $request,
         int $status,
         string $code,
-        string $message
+        string $message,
+        array $headers = [],
     ): JsonResponse {
         $traceId = TraceContext::resolve($request);
         $traceHeader = (string)config('cms.settings.eMCP.trace.header', 'X-Trace-Id');
@@ -24,7 +25,7 @@ final class TransportError
                 'message' => $message,
                 'trace_id' => $traceId,
             ],
-        ], $status);
+        ], $status, $headers);
 
         if ($traceId !== '') {
             $response->headers->set($traceHeader, $traceId);
