@@ -1,9 +1,9 @@
 ---
 name: evolution-cms-mcp
-description: Manages Evolution CMS sites through eMCP tools - documents, TVs, templates, chunks, users, cache. Use for Evo site edits or Evo MCP extensions. Do NOT use for other CMSs or Evo core development.
+description: Manages Evolution CMS sites through eMCP tools, including documents, TVs, templates, chunks, users and cache. Use for Evo site edits, checking site Extras or working with Evo MCP extensions.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   compatibility: Evolution CMS 3.5.2+, PHP 8.3+, evolution-cms/emcp with an MCP client that speaks Streamable HTTP (Claude Code, Codex, Cursor)
   author: Evolution CMS team <dmi3yy@gmail.com>
   tags:
@@ -39,8 +39,8 @@ Evolution CMS, or add MCP tools to an Evo extra.
 
 Do NOT use for other CMSs, for changing Evo core or extra source code in a
 repository (edit the files directly), for running arbitrary SQL or PHP, for
-reading passwords or tokens, for acting as another user, or for server
-administration (install, deploy, database backups).
+reading passwords or tokens, for acting as another user, or for host
+administration (CMS installation, deployment and database backups).
 
 ## Prerequisites
 
@@ -163,6 +163,9 @@ Other Evo extras add their own tools to the same server, named after the extra
 | `aimage.*` | `elcreator/aimage`: AI image generation, editing, upscaling | `aimage` |
 | `amount.*` | `elcreator/amount`: Google Drive, Dropbox, S3, own-computer storage | `amount` |
 | `adataforseo.*` | `elcreator/adataforseo`: index coverage, SEO audit, page matrix, rankings, fixes, drafts, job starts, undo | `adataforseo` |
+| `afina.*` | `elcreator/afina`: shop integrations, payments and deliveries | `afina` |
+| `avoucher.*` | `elcreator/avoucher`: gift cards and promo code campaigns | `avoucher` |
+| `adolibarr.*` | `elcreator/adolibarr`: Dolibarr order export, connection and mappings | `adolibarr` |
 
 The `adataforseo` skill covers `adataforseo.create_draft`, `adataforseo.start_job`
 and `adataforseo.undo_change`, including previews, estimates, budgets and permissions.
@@ -172,6 +175,26 @@ unknown prefix, read the tool descriptions and apply the same rules: discover
 first, confirm destructive calls, poll background work. The skills are available
 together from the `evolution-cms` Claude Code plugin marketplace
 (`claude plugin marketplace add evolution-cms/evo-mcp`).
+
+A marketplace skill provides instructions for the client. Check the connected site's
+`tools/list` for the extra's tools, following `nextCursor` when present. A missing
+prefix can mean the extra is absent, its tool provider is disabled, or the token's
+manager lacks permission.
+
+## Checking Extras Before Installation
+
+When the site exposes the optional Extras admin API and your client supports direct
+JSON-RPC, call `admin/extras/list` on the site's MCP endpoint. It requires `mcp:admin`
+and the Evo package-management permissions. If the method or permissions are
+unavailable, report that you could not verify the site's catalog.
+
+Match the requested Composer name against `package` and any requested version against
+`versions`. Submit an explicitly requested `admin/extras/install` only for a matching
+entry and version. Check `installed` and `installed_version` first to avoid reinstalling
+the requested version. An absent entry leaves the installation status unknown because
+the list only covers catalog packages. A catalog match is eligible for submission.
+Poll `admin/extras/status` with the returned `uuid` before reporting installation success.
+After success, refresh `tools/list` to check which tools the current token can call.
 
 ## Extending With Your Own Tools
 
@@ -207,7 +230,7 @@ extra to the marketplace. Full contract and a template: [references/extending.md
 | HTTP `403` `tool_denied` | Write, destructive or code switch is off, or the tool is in `deny_tools` | Turn the switch on in MCP settings |
 | HTTP `403` `permission_denied` | User lacks the Evo permission the tool requires | Grant it to the role, or use another account |
 | A snippet or plugin save is refused | Code tools disabled, or no `save_snippet`/`save_plugin` | Enable code tools and add `mcp:code` |
-| An extra's tools are absent | Extra not installed, or its permission missing | Install the extra; see its skill |
+| An extra's tools are absent | Installation, tool registration or permissions | Check the site's installed extras, tool settings and manager permissions before requesting an install |
 | JSON-RPC `-32602` with a `permission` message | Missing manager permission (`save_document`, `publish_document`, ...) | Ask an admin to grant it |
 | JSON-RPC `-32602` with a `lock` message | The element is open in someone's manager | Ask the user to close it, then retry |
 | JSON-RPC `-32602` other | Invalid arguments (missing `limit`, unknown TV, bad operator) | Read the message, fix the argument, see `references/core-tools.md` |
