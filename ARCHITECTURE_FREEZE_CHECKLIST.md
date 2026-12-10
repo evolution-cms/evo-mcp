@@ -24,7 +24,7 @@ Use this checklist before starting Phase 1 implementation.
 - [x] SemVer and Public Contract Stability sections approved.
 - [x] Golden fixture governance (version bump + changelog + CI guard) approved.
 - [x] Deprecation policy for breaking changes approved.
-- [x] Upstream compatibility policy (`laravel/mcp ^0.5.x`) approved.
+- [x] Upstream compatibility policy (`laravel/mcp ^1.2.1`) approved.
 
 ## 5. Process Readiness
 - [x] Formal platform audit (`PLATFORM_AUDIT.md`) approved.

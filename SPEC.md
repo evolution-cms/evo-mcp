@@ -161,7 +161,7 @@ eMCP/
 - `require`:
 - `php: ^8.3`
 - `evolution-cms/evolution: ^3.5.2`
-- `laravel/mcp: ^0.5.9`
+- `laravel/mcp: ^1.2.1`
 
 ### 3.2 Required integrations
 - `seiger/sapi` (^1.0, для API mode).
@@ -442,7 +442,7 @@ This keeps secure defaults while preserving extensibility for ecosystem packages
 - If API auth is disabled by config, fallback mode is `none` for restricted/internal scenarios.
 
 ## 7.4 Upstream compatibility window (MUST)
-- Supported upstream window: `laravel/mcp ^0.5.x`.
+- Supported upstream window: `laravel/mcp ^1.2.1`.
 - If upstream provider FQCN/signature changes, eMCP MUST ship adapter update before recommending upstream upgrade.
 - Upgrade protocol remains mandatory: spike + smoke + alias regression.
 

@@ -14,7 +14,7 @@ Evaluate whether eMCP can replace upstream `Laravel\Mcp\Server\McpServiceProvide
 
 ## Decision
 - Keep alias-based interception as the production path for RC-1.
-- Maintain explicit compatibility guardrails for upstream window `laravel/mcp ^0.5.x`.
+- Maintain explicit compatibility guardrails for upstream window `laravel/mcp ^1.2.1`.
 - Revisit non-alias replacement only after host-level provider orchestration hooks are guaranteed.
 
 ## Evidence

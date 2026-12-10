@@ -2,6 +2,7 @@
 
 ## Unreleased — Toolset 2.0
 
+- Requires `laravel/mcp` ^1.2.1: every 0.5.x release is covered by security advisories (PKSA-dy2g-9q4m-kp74, PKSA-5q4v-xk3h-245g) that Composer blocks by default. eMCP now issues the `MCP-Session-Id` that laravel/mcp 1.x no longer sends on `initialize`. Clients send it back as before, and the per-client tool catalog is keyed on it.
 - Canonical tools: consolidated navigation into tree and siblings, with 14 Evo tools in discovery.
 - Published input and output schemas now describe supported filters, TV projection and result envelopes.
 - Document updates are atomic with TVs and explicitly enforce publication permissions.
