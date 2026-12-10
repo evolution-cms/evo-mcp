@@ -154,6 +154,8 @@ and writes a `manager_log` row, so an admin sees API changes next to browser one
 
 On Evo versions with the Store's system-task queue, send JSON-RPC requests to the authenticated MCP endpoint (by default `POST /mcp/content`). Use a token with `mcp:admin`. The token owner needs Evo's `exec_module` and `system_tasks.manage_packages` permissions to list, install and uninstall Extras.
 
+Install and uninstall are disabled by default and refused with HTTP 403 `extras_mutations_disabled`. To enable install, set `security.enable_extras_mutations` and `security.enable_write_tools`, and give the token `mcp:write`. Uninstall also needs `security.enable_destructive_tools` and `mcp:destructive`. List and status depend only on the scope and permissions above.
+
 | Method | Params | Result |
 | --- | --- | --- |
 | `admin/extras/list` | None | Composer names, available versions and installed versions from the Evo Extras catalog |

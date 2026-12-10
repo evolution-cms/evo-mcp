@@ -134,6 +134,7 @@ namespace EvolutionCMS\Services\SystemTasks {
 namespace {
     use EvolutionCMS\eMCP\Services\ExtrasAdmin;
     use EvolutionCMS\eMCP\Services\ScopePolicy;
+    use EvolutionCMS\eMCP\Services\SecurityPolicy;
     use EvolutionCMS\Services\Store\CatalogService;
     use EvolutionCMS\Services\Store\StoreContextService;
     use EvolutionCMS\Services\SystemTasks\SystemTaskService;
@@ -143,11 +144,23 @@ namespace {
     require_once __DIR__ . '/../../src/Support/JsonRpcPayload.php';
     require_once __DIR__ . '/../../src/Support/TransportError.php';
     require_once __DIR__ . '/../../src/Services/ScopePolicy.php';
+    require_once __DIR__ . '/../../src/Services/SecurityPolicy.php';
     require_once __DIR__ . '/../../src/Services/ExtrasAdmin.php';
 
-    function config(string $key, mixed $default): mixed
+    $config = [];
+
+    function config(string $key, mixed $default = null): mixed
     {
-        return $default;
+        return $GLOBALS['config'][$key] ?? $default;
+    }
+
+    function allowMutations(bool $extras = true, bool $write = true, bool $destructive = true): void
+    {
+        $GLOBALS['config'] = [
+            'cms.settings.eMCP.security.enable_extras_mutations' => $extras,
+            'cms.settings.eMCP.security.enable_write_tools' => $write,
+            'cms.settings.eMCP.security.enable_destructive_tools' => $destructive,
+        ];
     }
 
     function app(string $class): object
@@ -167,10 +180,10 @@ namespace {
         $method = 'admin/extras/' . $method;
         $request = new Request(
             ['jsonrpc' => '2.0', 'method' => $method, 'params' => $params, 'id' => $id],
-            $attributes + ['emcp.auth.user_id' => 42, 'emcp.auth.scopes' => ['mcp:admin']],
+            $attributes + ['emcp.auth.user_id' => 42, 'emcp.auth.scopes' => ['mcp:admin', 'mcp:write', 'mcp:destructive']],
         );
 
-        return (new ExtrasAdmin(new ScopePolicy()))->handle($request, $method);
+        return (new ExtrasAdmin(new ScopePolicy(), new SecurityPolicy()))->handle($request, $method);
     }
 
     $context = new StoreContextService();
@@ -187,6 +200,36 @@ namespace {
         rmdir(EVO_CORE_PATH);
     });
     $params = ['package' => 'example/extra'];
+    $lookup = ['uuid' => '2c1e39b5-b745-4a60-bced-c200c8b3cfa3'];
+
+    // Mutations are off until the site opts in, and then follow the write and destructive policies.
+    $refused = callExtras('install', $params + ['version' => '1.0.0']);
+    assertSame(403, $refused->status, 'Install is disabled by default');
+    assertSame('extras_mutations_disabled', $refused->body['error']['code'], 'The refusal names the policy');
+    assertSame(403, callExtras('uninstall', $params)->status, 'Uninstall is disabled by default');
+    allowMutations(write: false);
+    assertSame(403, callExtras('install', $params)->status, 'Install follows the write policy');
+    allowMutations(destructive: false);
+    assertSame(403, callExtras('uninstall', $params)->status, 'Uninstall follows the destructive policy');
+    allowMutations(extras: false);
+    assertSame(403, callExtras('install', $params)->status, 'Write tools alone do not enable install');
+    assertSame(403, callExtras('uninstall', $params)->status, 'Write and destructive tools alone do not enable uninstall');
+    assertSame(null, $tasks->installRequest, 'No task is enqueued while mutations are disabled');
+    assertSame(200, callExtras('list')->status, 'List works with mutations disabled');
+    assertSame(200, callExtras('status', $lookup)->status, 'Status works with mutations disabled');
+    $context->permissions['system_tasks.manage_packages'] = false;
+    assertSame(403, callExtras('list')->status, 'List keeps its package permission');
+    $context->permissions['system_tasks.manage_packages'] = true;
+    $context->permissions['system_tasks.view'] = false;
+    assertSame(403, callExtras('status', $lookup)->status, 'Status keeps its view permission');
+    $context->permissions['system_tasks.view'] = true;
+    assertSame(403, callExtras('list', attributes: ['emcp.auth.scopes' => ['mcp:read']])->status, 'List keeps its admin scope');
+
+    allowMutations(destructive: false);
+    assertSame(403, callExtras('install', $params, ['emcp.auth.scopes' => ['mcp:admin']])->status, 'Install needs the write scope');
+    assertSame(403, callExtras('uninstall', $params, ['emcp.auth.scopes' => ['mcp:admin', 'mcp:write']])->status, 'Uninstall needs the destructive scope');
+    assertSame(null, $tasks->installRequest, 'Refused scopes enqueue nothing');
+    allowMutations();
     assertSame(403, callExtras('install', $params, ['emcp.auth.scopes' => ['mcp:call']])->status, 'Admin scope is mandatory');
     assertSame(403, callExtras('install', $params, ['emcp.auth.user_id' => null])->status, 'API identity is mandatory');
     assertSame(403, callExtras('install', $params, ['emcp.auth.user_id' => 43])->status, 'Requester must be the API actor');
@@ -203,7 +246,7 @@ namespace {
     assertSame(202, $accepted->status, 'Installation is accepted asynchronously');
     assertSame(['console_install', ['catalog_item_id' => 'console-extra', 'version' => '1.0.0'], 42, false], $tasks->installRequest, 'Install must use the native queue as the requester');
     assertSame(false, isset($accepted->body['result']['logs']), 'Worker logs must stay out of the API result');
-    $lookup = ['uuid' => $accepted->body['result']['uuid']];
+    assertSame($lookup['uuid'], $accepted->body['result']['uuid'], 'Install returns the task UUID');
     $status = callExtras('status', $lookup)->body['result'];
     assertSame('queued', $status['status'], 'Status must use the installation UUID');
     assertSame('Composer failed: https://[redacted]@example.com/extra?token=[redacted]', $status['logs'][0]['message'], 'Status must return Composer diagnostics with credentials masked');

@@ -28,6 +28,7 @@ return [
             'enable_write_tools' => ['label' => 'התרת כלי כתיבה', 'hint' => 'סוכנים יכולים ליצור ולשנות מסמכים ואלמנטים (evo.write.*). הטוקן צריך גם את ה-scope mcp:write.'],
             'enable_destructive_tools' => ['label' => 'התרת כלים הרסניים', 'hint' => 'סוכנים יכולים לקרוא לכלי הרחבות שמוחקים נתונים. נדרשים גם כלי כתיבה; הטוקן צריך גם את ה-scope mcp:destructive.'],
             'enable_code_tools' => ['label' => 'התרת כתיבת קוד צד שרת', 'hint' => 'סוכנים יכולים לשמור סניפטים, תוספים וקישורי TV שמריצים קוד בשרת (@EVAL, @SELECT, @INCLUDE). נדרשים גם כלי כתיבה; הטוקן צריך גם את ה-scope mcp:code, והבעלים שלו — הרשאה לערוך סניפטים, תוספים או מודולים.'],
+            'enable_extras_mutations' => ['label' => 'התרת התקנת Extras דרך ה-API', 'hint' => 'סוכנים יכולים להוסיף לתור התקנה והסרה של Extras מהקטלוג של Evo (admin/extras/install, admin/extras/uninstall). ההתקנה דורשת גם כלי כתיבה ואת ה-scope mcp:write; ההסרה דורשת בנוסף כלים הרסניים ואת ה-scope mcp:destructive.'],
             'self_service' => ['label' => 'דף שירות עצמי לטוקנים', 'hint' => 'משתמשים יוצרים את הטוקנים שלהם במנהל.'],
             'rate_limit' => ['label' => 'הגבלת קצב', 'hint' => 'מגביל את מספר הבקשות לדקה לכל משתמש.'],
             'audit' => ['label' => 'יומן ביקורת', 'hint' => 'רישום כל קריאת MCP ביומן הביקורת.'],

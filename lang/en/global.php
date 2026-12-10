@@ -28,6 +28,7 @@ return [
             'enable_write_tools' => ['label' => 'Allow write tools', 'hint' => 'Agents may create and change documents and elements (evo.write.*). A token also needs the mcp:write scope.'],
             'enable_destructive_tools' => ['label' => 'Allow destructive tools', 'hint' => 'Agents may call extension tools that delete data. Needs write tools as well; a token also needs the mcp:destructive scope.'],
             'enable_code_tools' => ['label' => 'Allow writing backend code', 'hint' => 'Agents may save snippets, plugins and TV bindings that run code on the server (@EVAL, @SELECT, @INCLUDE). Needs write tools as well; a token also needs the mcp:code scope, and its owner a permission to edit snippets, plugins or modules.'],
+            'enable_extras_mutations' => ['label' => 'Allow installing Extras over the API', 'hint' => 'Agents may queue installation and uninstallation of Extras from the Evo catalog (admin/extras/install, admin/extras/uninstall). Install needs write tools and the mcp:write scope as well; uninstall also needs destructive tools and the mcp:destructive scope.'],
             'self_service' => ['label' => 'Token self-service page', 'hint' => 'Users create their own tokens in the manager.'],
             'rate_limit' => ['label' => 'Rate limiting', 'hint' => 'Limit the number of requests per minute for each user.'],
             'audit' => ['label' => 'Audit log', 'hint' => 'Record every MCP call in the audit log.'],

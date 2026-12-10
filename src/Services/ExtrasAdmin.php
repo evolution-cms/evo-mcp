@@ -22,8 +22,10 @@ final class ExtrasAdmin
     private const INSTALL_TASK = 'console_install';
     private const UNINSTALL_TASK = 'console_uninstall';
 
-    public function __construct(private readonly ScopePolicy $scopePolicy)
-    {
+    public function __construct(
+        private readonly ScopePolicy $scopePolicy,
+        private readonly SecurityPolicy $securityPolicy,
+    ) {
     }
 
     public static function handles(string $method): bool
@@ -33,9 +35,16 @@ final class ExtrasAdmin
 
     public function handle(Request $request, string $method): JsonResponse
     {
+        $operation = substr($method, strlen('admin/extras/'));
+        $scopes = $this->scopePolicy->resolveExtrasScopes($operation);
         if ((int)$request->attributes->get('emcp.auth.user_id') <= 0
-            || !$this->scopePolicy->requestHasScope($request, 'mcp:admin')) {
-            return TransportError::response($request, 403, 'scope_denied', 'An API token with the mcp:admin scope is required');
+            || array_filter($scopes, fn(string $scope): bool => !$this->scopePolicy->requestHasScope($request, $scope)) !== []) {
+            return TransportError::response($request, 403, 'scope_denied', 'An API token with these scopes is required: ' . implode(', ', $scopes));
+        }
+
+        if (in_array($method, [self::INSTALL, self::UNINSTALL], true)
+            && $this->securityPolicy->isExtrasMutationDenied($operation)) {
+            return TransportError::response($request, 403, 'extras_mutations_disabled', 'Installing and uninstalling Extras over the API is disabled on this site');
         }
 
         $payload = JsonRpcPayload::of($request) ?? [];

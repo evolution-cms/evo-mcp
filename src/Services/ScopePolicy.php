@@ -147,6 +147,25 @@ class ScopePolicy
         return array_values(array_unique($scopes));
     }
 
+    /**
+     * Scopes an Extras admin method needs: `mcp:admin`, plus the write scope for install and
+     * the write and destructive scopes for uninstall, as for write and destructive tools.
+     *
+     * @return array<int, string>
+     */
+    public function resolveExtrasScopes(string $operation): array
+    {
+        return match ($operation) {
+            'install' => ['mcp:admin', $this->configuredScope('write_scope', 'mcp:write')],
+            'uninstall' => [
+                'mcp:admin',
+                $this->configuredScope('write_scope', 'mcp:write'),
+                $this->configuredScope('destructive_scope', 'mcp:destructive'),
+            ],
+            default => ['mcp:admin'],
+        };
+    }
+
     private function configuredScope(string $key, string $default): string
     {
         $scope = trim((string)config('cms.settings.eMCP.auth.' . $key, $default));
