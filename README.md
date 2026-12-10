@@ -175,7 +175,7 @@ On Evo versions with Composer rollback, a failed dependency update triggers rest
 
 #### Credentials for automated installation
 
-Set `EMCP_EXTRAS_ENV_KEYS` in the worker's environment to the comma-separated variable names the Extra expects. Set `EMCP_EXTRAS_ENV_FILE` to an optional dotenv file readable by the worker. Nonempty process values take precedence. The worker stops before claiming a task if a selected value is missing. eMCP passes selected values to child processes through their environment. Through Evo's task diagnostics hook (`SystemTaskService::addDiagnosticsRedactor()`), it masks each value, as written and URL-encoded, before the task record, the task log, the Manager event log and the worker log receive it. On Evo versions without that hook, the worker refuses to start while `EMCP_EXTRAS_ENV_KEYS` is set.
+Set `EMCP_EXTRAS_ENV_KEYS` in the worker's environment to the comma-separated variable names the Extra expects. Set `EMCP_EXTRAS_ENV_FILE` to an optional dotenv file readable by the worker. Nonempty process values take precedence. The worker stops before claiming a task if a selected value is missing. eMCP passes selected values to child processes through their environment. Through Evo's task diagnostics hook (`SystemTaskService::addDiagnosticsRedactor()`), it masks each value, as written and URL-encoded, before the task record, the task log, the Manager event log and the worker log receive it. On Evo versions without that hook, the worker refuses to start while `EMCP_EXTRAS_ENV_KEYS` is set. That stops every system task, including site updates from the manager. Update Evo with `php artisan make:site update` before setting the keys, or unset them for the update.
 
 ```bash
 cd core
