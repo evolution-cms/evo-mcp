@@ -6,8 +6,7 @@ namespace EvolutionCMS\eMCP\Support;
 
 use Dotenv\Dotenv;
 use Dotenv\Exception\ExceptionInterface as DotenvException;
-use EvolutionCMS\Models\SystemCliTask;
-use EvolutionCMS\Models\SystemCliTaskLog;
+use EvolutionCMS\Services\SystemTasks\SystemTaskService;
 use RuntimeException;
 use Symfony\Component\Console\Input\ArgvInput;
 
@@ -25,23 +24,51 @@ final class ExtrasWorkerEnvironment
             return;
         }
 
-        $values = self::resolve($keys, $file);
+        self::install(self::resolve($keys, $file));
+    }
+
+    /**
+     * Export the values to the worker and its child processes, after registering their mask with Evo,
+     * which applies it to task diagnostics before the task record, its log, the Manager event log and
+     * the worker log receive them. Without that hook (Evo before it) the worker refuses to start.
+     *
+     * @param  array<string, string>  $values
+     * @param  class-string  $taskService
+     */
+    public static function install(array $values, string $taskService = SystemTaskService::class): void
+    {
+        if (!method_exists($taskService, 'addDiagnosticsRedactor')) {
+            throw new RuntimeException(
+                'This Evo version cannot keep Extras credentials out of task diagnostics: update Evo or unset EMCP_EXTRAS_ENV_KEYS'
+            );
+        }
+
+        $mask = self::mask($values);
+        $taskService::addDiagnosticsRedactor(static fn(string $text): string => strtr($text, $mask));
+
         foreach ($values as $key => $value) {
             if (!putenv($key . '=' . $value)) {
                 throw new RuntimeException("Unable to export the Extras variable {$key}");
             }
             $_ENV[$key] = $_SERVER[$key] = $value;
         }
+    }
 
-        $mask = array_fill_keys(array_values($values), '[redacted]');
-        SystemCliTask::saving(static function (SystemCliTask $task) use ($mask): void {
-            $task->message = self::redact($task->message, $mask);
-            $task->result_json = self::redact($task->result_json, $mask);
-        });
-        SystemCliTaskLog::saving(static function (SystemCliTaskLog $entry) use ($mask): void {
-            $entry->message = self::redact($entry->message, $mask);
-            $entry->context_json = self::redact($entry->context_json, $mask);
-        });
+    /**
+     * Replacements for each value as given and URL-encoded (Composer prints credentials inside URLs).
+     *
+     * @param  array<string, string>  $values
+     * @return array<string, string>
+     */
+    public static function mask(array $values): array
+    {
+        $mask = [];
+        foreach ($values as $value) {
+            $mask[$value] = '[redacted]';
+            $mask[rawurlencode($value)] = '[redacted]';
+        }
+
+        return $mask;
     }
 
     /**
@@ -87,14 +114,5 @@ final class ExtrasWorkerEnvironment
         }
 
         return $values;
-    }
-
-    private static function redact(mixed $value, array $mask): mixed
-    {
-        if (is_array($value)) {
-            return array_map(static fn(mixed $entry): mixed => self::redact($entry, $mask), $value);
-        }
-
-        return is_string($value) ? strtr($value, $mask) : $value;
     }
 }

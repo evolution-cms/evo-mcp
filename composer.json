@@ -59,6 +59,7 @@
     "test:integration:closure": "php tests/Integration/ClosureTableInvariantsHttpTest.php",
     "test:integration:migrations": "php tests/Integration/MigrationCycleRuntimeTest.php",
     "test:integration:runtime": "php tests/Integration/RuntimeIntegrationHttpTest.php",
+    "test:integration:extras-redaction": "php tests/Integration/ExtrasDiagnosticsRedactionTest.php",
     "test:phase25": "php tests/Phase25/ContractsAndPipelineTest.php",
     "test:phase25:raw-tv": "php tests/Phase25/RawTvDslContractTest.php",
     "test:phase3": "php tests/Phase3/GateCAndSecurityStructureTest.php",
@@ -126,7 +127,8 @@
       "@test:integration:transport",
       "@test:integration:closure",
       "@test:integration:toolset-v2",
-      "@test:integration:runtime"
+      "@test:integration:runtime",
+      "@test:integration:extras-redaction"
     ]
   },
   "extra": {
