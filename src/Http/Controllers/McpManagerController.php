@@ -175,15 +175,20 @@ class McpManagerController
     /** @return array{Response, Server} */
     private function runServer(Request $request, string $serverClass): array
     {
-        $transport = new HttpTransport(
-            $request,
-            (string)$request->header('MCP-Session-Id', '')
-        );
+        // laravel/mcp 1.x is stateless: no session ID, every request stands alone.
+        $transport = new HttpTransport($request);
 
         $server = app()->make($serverClass, ['transport' => $transport]);
         $server->start();
+        $response = $transport->run();
 
-        return [$transport->run(), $server];
+        // laravel/mcp 0.x issued this on initialize; clients send it back, and eMCP keys the per-client
+        // tool catalog (ToolListNotifications) on it. Nothing is stored for it on the server.
+        if ($this->isInitializeRequest($request) && $response->isSuccessful() && !$response->headers->has('MCP-Session-Id')) {
+            $response->headers->set('MCP-Session-Id', bin2hex(random_bytes(16)));
+        }
+
+        return [$response, $server];
     }
 
     private function isInitializeRequest(Request $request): bool
