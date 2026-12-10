@@ -193,6 +193,9 @@ Match the requested Composer name against `package` and any requested version ag
 entry and version. Check `installed` and `installed_version` first to avoid reinstalling
 the requested version. An absent entry leaves the installation status unknown because
 the list only covers catalog packages. A catalog match is eligible for submission.
+Installation is off unless the site owner enabled it. HTTP 403 `extras_mutations_disabled` means
+the site does not allow API installs. Ask the owner to enable it instead of retrying. Install also
+needs the `mcp:write` scope, and uninstall needs `mcp:destructive` as well.
 Poll `admin/extras/status` with the returned `uuid` before reporting installation success.
 After success, refresh `tools/list` to check which tools the current token can call.
 
