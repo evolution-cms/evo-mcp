@@ -112,6 +112,26 @@ final class SecurityPolicy
     }
 
     /**
+     * Whether the instance refuses an Extras mutation over the API: it needs its own opt-in,
+     * install the write policy as well, and uninstall the destructive policy on top.
+     */
+    public function isExtrasMutationDenied(string $operation): bool
+    {
+        if (
+            !(bool)config('cms.settings.eMCP.security.enable_extras_mutations', false)
+            || !(bool)config('cms.settings.eMCP.security.enable_write_tools', false)
+        ) {
+            return true;
+        }
+
+        return match ($operation) {
+            'install' => false,
+            'uninstall' => !(bool)config('cms.settings.eMCP.security.enable_destructive_tools', false),
+            default => true,
+        };
+    }
+
+    /**
      * @param  array<string, mixed>  $arguments
      */
     public function isCodeWriteDenied(string $toolName, array $arguments = []): bool

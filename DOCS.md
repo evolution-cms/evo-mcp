@@ -178,6 +178,7 @@ return [
         'enable_write_tools' => false,
         'enable_destructive_tools' => false,
         'enable_code_tools' => false,
+        'enable_extras_mutations' => false,
     ],
 
     'domain' => [
