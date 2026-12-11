@@ -50,7 +50,7 @@
 Формальний статус:
 - `eMCP` є official platform layer для MCP в Evolution CMS.
 - `eMCP` підпорядковується SemVer і BC policy.
-- Підтримуване вікно сумісності upstream: `laravel/mcp ^0.5.x`.
+- Підтримуване вікно сумісності upstream: `laravel/mcp ^1.2.1`.
 
 ## 2. Проблема
 Потрібен стабільний enterprise-рівневий MCP шар для Evo, який:
