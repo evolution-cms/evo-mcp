@@ -10,6 +10,7 @@
 - Published input and output schemas now describe supported filters, TV projection and result envelopes.
 - `evo.write.elements.save` for a chunk writes its file under `views/chunks/` (Evolution 3.5.8+ `ChunkFileStore`) before the row, as the manager does. Before, the save changed only `site_htmlsnippets.snippet` and answered `updated` while the site kept rendering the file. A rename moves the file; a file that renders but cannot be written, a new chunk whose existing file holds other code, and a name that differs from another chunk's only by case are refused before anything is saved.
 - Document updates are atomic with TVs and explicitly enforce publication permissions.
+- `evo.write.content.update` on sites with sLang also updates the default language's existing `s_lang_content` row (pagetitle, longtitle, description, introtext, content, menutitle) and its existing `s_lang_tmplvar_contentvalues` rows for the TVs it sets, in the same transaction. sLang renders every language from these rows, so an MCP edit of a translated page did not show before. Other languages keep their text, and no sLang row is created.
 
 ## [Unreleased]
 ### Added
