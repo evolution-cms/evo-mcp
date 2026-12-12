@@ -6,6 +6,7 @@
 - Canonical tools: consolidated navigation into tree and siblings, with 14 Evo tools in discovery.
 - Published input and output schemas now describe supported filters, TV projection and result envelopes.
 - Document updates are atomic with TVs and explicitly enforce publication permissions.
+- `evo.write.content.update` on sites with sLang also updates the default language's existing `s_lang_content` row (pagetitle, longtitle, description, introtext, content, menutitle) and its existing `s_lang_tmplvar_contentvalues` rows for the TVs it sets, in the same transaction. sLang renders every language from these rows, so an MCP edit of a translated page did not show before. Other languages keep their text, and no sLang row is created.
 
 ## [Unreleased]
 ### Added
