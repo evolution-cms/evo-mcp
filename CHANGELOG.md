@@ -4,6 +4,7 @@
 
 - `403 scope_denied` now names the missing scope (`Scope denied: this call requires the [mcp:code] scope.`), so a client can tell which scope its token lacks, e.g. for a snippet save that also needs `mcp:code`.
 - Requires `laravel/mcp` ^1.2.1: every 0.5.x release is covered by security advisories (PKSA-dy2g-9q4m-kp74, PKSA-5q4v-xk3h-245g) that Composer blocks by default. eMCP now issues the `MCP-Session-Id` that laravel/mcp 1.x no longer sends on `initialize`. Clients send it back as before, and the per-client tool catalog is keyed on it.
+- `evo.content.search` with `deleted: true` returned no items: `SiteContent`'s soft-delete scope still added `deleted = 0`. The search now lifts that scope and lists trashed documents.
 - Canonical tools: consolidated navigation into tree and siblings, with 14 Evo tools in discovery.
 - The **MCP settings** and **MCP tokens** pages read the theme the way the manager does: the `EVO_themeMode` cookie (with `MODX_themeMode` from Evolution before 3.5.5 as a fallback), then `manager_theme_mode`, then core's default `dark`. Since Evolution 3.6 the `dark` mode keeps pages light, so only `darkness` turns these pages dark there. Their links no longer use the browser's default blue, which was unreadable on the dark background.
 - Published input and output schemas now describe supported filters, TV projection and result envelopes.
