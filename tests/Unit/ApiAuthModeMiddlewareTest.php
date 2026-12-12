@@ -227,6 +227,11 @@ namespace {
                 {
                     return new $class();
                 }
+
+                public function bound(string $class): bool
+                {
+                    return false;
+                }
             };
         }
     }
@@ -302,6 +307,24 @@ namespace {
     assertTrue($scopeDeniedResponse->getStatusCode() === 403, 'EnsureMcpScopes must deny missing required scope');
     $scopeDeniedPayload = jsonDecodeObject($scopeDeniedResponse->getContent());
     assertTrue((($scopeDeniedPayload['error']['code'] ?? '') === 'scope_denied'), 'Scope denial code must be scope_denied');
+    assertTrue(
+        str_contains((string)($scopeDeniedPayload['error']['message'] ?? ''), '[mcp:call]'),
+        'Scope denial must name the missing method scope'
+    );
+
+    $writeRequest = new Request(
+        '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"evo.write.elements.save","arguments":{}}}',
+        ['server' => 'content']
+    );
+    $writeRequest->attributes->set('sapi.jwt.payload', ['sub' => '123']);
+    $writeRequest->attributes->set('sapi.jwt.scopes', ['mcp:read', 'mcp:call']);
+    $toolDeniedResponse = $scopeMiddleware->handle($writeRequest, $next);
+    assertTrue($toolDeniedResponse->getStatusCode() === 403, 'EnsureMcpScopes must deny a write tool without the write scope');
+    $toolDeniedPayload = jsonDecodeObject($toolDeniedResponse->getContent());
+    assertTrue(
+        str_contains((string)($toolDeniedPayload['error']['message'] ?? ''), '[mcp:write]'),
+        'Scope denial must name the missing tool scope'
+    );
 
     echo "API auth mode middleware checks passed.\n";
 }
