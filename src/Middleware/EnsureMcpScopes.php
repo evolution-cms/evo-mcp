@@ -8,6 +8,7 @@ use Closure;
 use EvolutionCMS\eMCP\Services\ScopePolicy;
 use EvolutionCMS\eMCP\Support\JsonRpcPayload;
 use EvolutionCMS\eMCP\Support\TransportError;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class EnsureMcpScopes
@@ -46,7 +47,7 @@ class EnsureMcpScopes
         $requiredScope = $requiredScope ?? 'mcp:admin';
 
         if (!$this->scopePolicy->requestHasScope($request, $requiredScope)) {
-            return TransportError::response($request, 403, 'scope_denied', 'Scope denied');
+            return $this->denied($request, $requiredScope);
         }
 
         $request->attributes->set('emcp.required_scope', $requiredScope);
@@ -54,11 +55,16 @@ class EnsureMcpScopes
         $toolName = JsonRpcPayload::toolName($request);
         foreach ($toolName !== null ? $this->scopePolicy->resolveToolScopes($toolName, JsonRpcPayload::toolArguments($request)) : [] as $toolScope) {
             if (!$this->scopePolicy->requestHasScope($request, $toolScope)) {
-                return TransportError::response($request, 403, 'scope_denied', 'Scope denied');
+                return $this->denied($request, $toolScope);
             }
         }
 
         return $next($request);
+    }
+
+    private function denied(Request $request, string $scope): JsonResponse
+    {
+        return TransportError::response($request, 403, 'scope_denied', "Scope denied: this call requires the [{$scope}] scope.");
     }
 
     private function hasAuthContext(Request $request): bool
