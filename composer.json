@@ -26,6 +26,9 @@
       "src/Support/AutoloadShims.php"
     ]
   },
+  "suggest": {
+    "evolution-cms/eopenauthserver": "OAuth sign-in for ChatGPT and other remote MCP clients"
+  },
   "scripts": {
     "validate:composer": "composer validate",
     "lint:php": "sh scripts/lint-php.sh",

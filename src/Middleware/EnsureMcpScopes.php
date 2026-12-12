@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace EvolutionCMS\eMCP\Middleware;
 
 use Closure;
+use EvolutionCMS\eMCP\Services\OAuthBridge;
 use EvolutionCMS\eMCP\Services\ScopePolicy;
 use EvolutionCMS\eMCP\Support\JsonRpcPayload;
 use EvolutionCMS\eMCP\Support\TransportError;
@@ -23,7 +24,8 @@ class EnsureMcpScopes
             return $next($request);
         }
 
-        if (!(bool)config('cms.settings.eMCP.auth.require_scopes', true)) {
+        $oauth = $request->attributes->get('emcp.auth.mode') === 'oauth';
+        if (!$oauth && !(bool)config('cms.settings.eMCP.auth.require_scopes', true)) {
             return $next($request);
         }
 
@@ -45,18 +47,16 @@ class EnsureMcpScopes
         // Deny by default: unknown methods require admin scope unless explicitly mapped.
         $requiredScope = $requiredScope ?? 'mcp:admin';
 
-        if (!$this->scopePolicy->requestHasScope($request, $requiredScope)) {
-            return TransportError::response($request, 403, 'scope_denied', 'Scope denied');
-        }
-
-        $request->attributes->set('emcp.required_scope', $requiredScope);
-
         $toolName = JsonRpcPayload::toolName($request);
-        foreach ($toolName !== null ? $this->scopePolicy->resolveToolScopes($toolName, JsonRpcPayload::toolArguments($request)) : [] as $toolScope) {
-            if (!$this->scopePolicy->requestHasScope($request, $toolScope)) {
-                return TransportError::response($request, 403, 'scope_denied', 'Scope denied');
-            }
+        $toolScopes = $toolName === null ? [] : $this->scopePolicy->resolveToolScopes($toolName, JsonRpcPayload::toolArguments($request));
+        $missing = array_values(array_filter(array_unique([$requiredScope, ...$toolScopes]),
+            fn(string $scope): bool => !$this->scopePolicy->requestHasScope($request, $scope)));
+        if ($missing !== []) {
+            $headers = $oauth ? OAuthBridge::headers($request, 'insufficient_scope', $missing) : [];
+
+            return TransportError::response($request, 403, 'scope_denied', 'Scope denied', $headers);
         }
+        $request->attributes->set('emcp.required_scope', $requiredScope);
 
         return $next($request);
     }

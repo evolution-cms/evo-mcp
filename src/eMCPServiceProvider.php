@@ -23,6 +23,7 @@ use EvolutionCMS\eMCP\Services\DispatchWorkerRegistrar;
 use EvolutionCMS\eMCP\Services\IdempotencyStore;
 use EvolutionCMS\eMCP\Services\ManagerIdentity;
 use EvolutionCMS\eMCP\Services\McpExecutionService;
+use EvolutionCMS\eMCP\Services\OAuthBridge;
 use EvolutionCMS\eMCP\Services\SecurityPolicy;
 use EvolutionCMS\eMCP\Services\ServerRegistry;
 use EvolutionCMS\eMCP\Services\TokenService;
@@ -80,6 +81,7 @@ class eMCPServiceProvider extends ServiceProvider
         $this->publishSettingsFile();
         $this->loadMgrRoutes();
         $this->loadApiRoutes();
+        OAuthBridge::register($this->app->make(ServerRegistry::class));
 
         if ($this->app->runningInConsole()) {
             $this->registerCommands();

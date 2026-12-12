@@ -20,6 +20,8 @@ return [
         // In every mode the request runs as the authenticated manager user, with that user's permissions.
         'mode' => 'pat',
         'require_scopes' => true,
+        // Optional eOpenAuthServer integration. Writes also require enable_write_tools.
+        'oauth' => ['enabled' => true, 'allow_write' => false],
         // Extra scope a token needs to call evo.write.* tools.
         'write_scope' => 'mcp:write',
         // Extra scope (on top of write_scope) a token needs to call DestructiveSite tools.
