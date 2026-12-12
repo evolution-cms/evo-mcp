@@ -7,6 +7,7 @@
 - Canonical tools: consolidated navigation into tree and siblings, with 14 Evo tools in discovery.
 - The **MCP settings** and **MCP tokens** pages read the theme the way the manager does: the `EVO_themeMode` cookie (with `MODX_themeMode` from Evolution before 3.5.5 as a fallback), then `manager_theme_mode`, then core's default `dark`. Since Evolution 3.6 the `dark` mode keeps pages light, so only `darkness` turns these pages dark there. Their links no longer use the browser's default blue, which was unreadable on the dark background.
 - Published input and output schemas now describe supported filters, TV projection and result envelopes.
+- `evo.write.elements.save` for a chunk writes its file under `views/chunks/` (Evolution 3.5.8+ `ChunkFileStore`) before the row, as the manager does. Before, the save changed only `site_htmlsnippets.snippet` and answered `updated` while the site kept rendering the file. A rename moves the file; a file that renders but cannot be written, a new chunk whose existing file holds other code, and a name that differs from another chunk's only by case are refused before anything is saved.
 - Document updates are atomic with TVs and explicitly enforce publication permissions.
 
 ## [Unreleased]
