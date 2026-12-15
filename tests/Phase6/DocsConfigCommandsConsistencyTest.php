@@ -80,8 +80,14 @@ $requiredDocStrings = [
     '/api/v1/mcp/content',
 ];
 
+// The English README links its manual pages in docs/, so they count as part of it.
+$readmeWithDocs = $readme;
+foreach (glob($root . '/docs/*.md') ?: [] as $page) {
+    $readmeWithDocs .= "\n" . file_get_contents($page);
+}
+
 foreach ($requiredDocStrings as $needle) {
-    assertTrue(str_contains($readme, $needle), "README.md missing runtime/doc entry: {$needle}");
+    assertTrue(str_contains($readmeWithDocs, $needle), "README.md or docs/*.md missing runtime/doc entry: {$needle}");
     assertTrue(str_contains($readmeUk, $needle), "README.uk.md missing runtime/doc entry: {$needle}");
 }
 
