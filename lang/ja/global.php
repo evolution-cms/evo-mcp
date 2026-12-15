@@ -28,6 +28,7 @@ return [
             'enable_write_tools' => ['label' => '書き込みツールを許可', 'hint' => 'エージェントがドキュメントとエレメントを作成・変更できます（evo.write.*）。トークンには mcp:write スコープも必要です。'],
             'enable_destructive_tools' => ['label' => '破壊的ツールを許可', 'hint' => 'エージェントがデータを削除する拡張ツールを呼び出せます。書き込みツールも必要です。トークンには mcp:destructive スコープも必要です。'],
             'enable_code_tools' => ['label' => 'バックエンドコードの書き込みを許可', 'hint' => 'エージェントがサーバー上でコードを実行するスニペット、プラグイン、TV バインディング（@EVAL, @SELECT, @INCLUDE）を保存できます。書き込みツールも必要です。トークンには mcp:code スコープも必要で、その所有者にはスニペット、プラグイン、またはモジュールを編集する権限が必要です。'],
+            'enable_extras_mutations' => ['label' => 'API による Extras のインストールを許可', 'hint' => 'エージェントが Evo カタログからの Extras のインストールとアンインストールをキューに追加できます（admin/extras/install, admin/extras/uninstall）。インストールには書き込みツールと mcp:write スコープも必要です。アンインストールにはさらに破壊的ツールと mcp:destructive スコープが必要です。'],
             'self_service' => ['label' => 'トークンのセルフサービスページ', 'hint' => 'ユーザーがマネージャーで自分のトークンを作成します。'],
             'rate_limit' => ['label' => 'レート制限', 'hint' => 'ユーザーごとの1分あたりのリクエスト数を制限します。'],
             'audit' => ['label' => '監査ログ', 'hint' => 'すべての MCP 呼び出しを監査ログに記録します。'],

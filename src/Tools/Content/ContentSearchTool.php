@@ -99,7 +99,12 @@ class ContentSearchTool extends BaseContentTool
             $query->where('published', $args->published ? 1 : 0);
         }
 
-        $query->where('deleted', ($args->deleted ?? false) ? 1 : 0);
+        if ($args->deleted ?? false) {
+            // SiteContent's SoftDeletes scope keeps only deleted = 0 rows; onlyTrashed() lifts it.
+            $query->onlyTrashed();
+        } else {
+            $query->where('deleted', 0);
+        }
         $this->applyManagerAccess($query);
 
         if ($args->template !== null) {

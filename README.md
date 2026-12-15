@@ -135,6 +135,7 @@ in `.claude-plugin/marketplace.json`.
 
 - [Configuration](docs/configuration.md): published config and stubs, registering servers, access model, async dispatch
 - [Tools](docs/tools.md): Evo domain tools, write tools, tools from other extras
+- [Extras](docs/extras.md): installing and removing Extras over the API, credentials for the worker
 - [Commands](docs/commands.md): Artisan commands, third-party servers, operational commands
 - [Testing and verification](docs/testing.md): install verification, repository checks, the demo runtime
 - [Architecture](docs/architecture.md): design philosophy, ecosystem interop

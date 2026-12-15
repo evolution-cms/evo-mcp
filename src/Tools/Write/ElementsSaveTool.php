@@ -6,6 +6,7 @@ namespace EvolutionCMS\eMCP\Tools\Write;
 
 use EvolutionCMS\eMCP\Support\ToolContract;
 
+use EvolutionCMS\eMCP\Support\ChunkFiles;
 use EvolutionCMS\eMCP\Support\ElementTypes;
 use EvolutionCMS\eMCP\Tools\Elements\ElementsGetTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -58,6 +59,15 @@ class ElementsSaveTool extends BaseWriteTool
             }
 
             evo()->invokeEvent($beforeEvent, ['mode' => 'new', 'id' => 0]);
+            if ($type === 'chunk') {
+                ChunkFiles::make()->beforeSave(
+                    null,
+                    null,
+                    (string)$fields[$nameField],
+                    $this->chunkCode($fields),
+                    static fn(): array => $model::query()->pluck($nameField)->all()
+                );
+            }
             $row = $model::query()->create($fields);
             $mode = 'new';
         } else {
@@ -78,6 +88,15 @@ class ElementsSaveTool extends BaseWriteTool
             }
 
             evo()->invokeEvent($beforeEvent, ['mode' => 'upd', 'id' => $id]);
+            if ($type === 'chunk') {
+                ChunkFiles::make()->beforeSave(
+                    (string)$row->getAttribute($nameField),
+                    $row->getAttribute('snippet'),
+                    (string)($fields[$nameField] ?? $row->getAttribute($nameField)),
+                    $this->chunkCode($fields),
+                    static fn(): array => $model::query()->where('id', '!=', $id)->pluck($nameField)->all()
+                );
+            }
             $row->update($fields);
             $mode = 'upd';
         }
@@ -101,6 +120,12 @@ class ElementsSaveTool extends BaseWriteTool
             'mode' => $mode === 'new' ? 'created' : 'updated',
             'updated_fields' => array_keys($fields),
         ]);
+    }
+
+    /** @param  array<string, mixed>  $fields */
+    private function chunkCode(array $fields): ?string
+    {
+        return array_key_exists('snippet', $fields) ? (string)$fields['snippet'] : null;
     }
 
     /**

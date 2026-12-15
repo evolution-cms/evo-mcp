@@ -2,9 +2,15 @@
 
 ## Unreleased — Toolset 2.0
 
+- `403 scope_denied` now names the missing scope (`Scope denied: this call requires the [mcp:code] scope.`), so a client can tell which scope its token lacks, e.g. for a snippet save that also needs `mcp:code`.
+- Requires `laravel/mcp` ^1.2.1: every 0.5.x release is covered by security advisories (PKSA-dy2g-9q4m-kp74, PKSA-5q4v-xk3h-245g) that Composer blocks by default. eMCP now issues the `MCP-Session-Id` that laravel/mcp 1.x no longer sends on `initialize`. Clients send it back as before, and the per-client tool catalog is keyed on it.
+- `evo.content.search` with `deleted: true` returned no items: `SiteContent`'s soft-delete scope still added `deleted = 0`. The search now lifts that scope and lists trashed documents.
 - Canonical tools: consolidated navigation into tree and siblings, with 14 Evo tools in discovery.
+- The **MCP settings** and **MCP tokens** pages read the theme the way the manager does: the `EVO_themeMode` cookie (with `MODX_themeMode` from Evolution before 3.5.5 as a fallback), then `manager_theme_mode`, then core's default `dark`. Since Evolution 3.6 the `dark` mode keeps pages light, so only `darkness` turns these pages dark there. Their links no longer use the browser's default blue, which was unreadable on the dark background.
 - Published input and output schemas now describe supported filters, TV projection and result envelopes.
+- `evo.write.elements.save` for a chunk writes its file under `views/chunks/` (Evolution 3.5.8+ `ChunkFileStore`) before the row, as the manager does. Before, the save changed only `site_htmlsnippets.snippet` and answered `updated` while the site kept rendering the file. A rename moves the file; a file that renders but cannot be written, a new chunk whose existing file holds other code, and a name that differs from another chunk's only by case are refused before anything is saved.
 - Document updates are atomic with TVs and explicitly enforce publication permissions.
+- `evo.write.content.update` on sites with sLang also updates the default language's existing `s_lang_content` row (pagetitle, longtitle, description, introtext, content, menutitle) and its existing `s_lang_tmplvar_contentvalues` rows for the TVs it sets, in the same transaction. sLang renders every language from these rows, so an MCP edit of a translated page did not show before. Other languages keep their text, and no sLang row is created.
 
 ## [Unreleased]
 ### Added

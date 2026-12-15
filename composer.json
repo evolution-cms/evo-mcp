@@ -14,9 +14,10 @@
     "php": "^8.3",
     "evolution-cms/evolution": "^3.5.2",
     "evolutioncms-services/document-manager": "^1.1",
-    "laravel/mcp": "^0.5.9",
+    "laravel/mcp": "^1.2.1",
     "seiger/sapi": "^1.0",
-    "seiger/stask": "^1.0.10 || ^2.0"
+    "seiger/stask": "^1.0.10 || ^2.0",
+    "vlucas/phpdotenv": "^5.6"
   },
   "autoload": {
     "psr-4": {
@@ -32,6 +33,8 @@
     "test:unit:redactor": "php tests/Unit/RedactorTest.php",
     "test:unit:security-policy": "php tests/Unit/SecurityPolicyTest.php",
     "test:unit:scope-policy": "php tests/Unit/ScopePolicyTest.php",
+    "test:unit:extras-admin": "php tests/Unit/ExtrasAdminTest.php",
+    "test:unit:extras-worker-environment": "php tests/Unit/ExtrasWorkerEnvironmentTest.php",
     "test:unit:call-permissions": "php tests/Unit/CallPermissionsTest.php",
     "test:unit:api-auth-mode": "php tests/Unit/ApiAuthModeMiddlewareTest.php",
     "test:unit:server-registry": "php tests/Unit/ServerRegistryTest.php",
@@ -43,9 +46,13 @@
     "test:unit:tool-registry": "php tests/Unit/ToolRegistryTest.php",
     "test:unit:tool-catalog": "php tests/Unit/ToolsRevisionTest.php",
     "test:unit:tool-catalog-cleanup": "php tests/Unit/ToolCatalogCleanupTest.php",
+    "test:unit:chunk-files": "php tests/Unit/ChunkFilesTest.php",
     "test:unit:connection-name": "php tests/Unit/McpConnectionNameTest.php",
+    "test:unit:manager-theme-mode": "php tests/Unit/ManagerThemeModeTest.php",
     "test:unit:tool-error": "php tests/Unit/ToolErrorTest.php",
+    "test:unit:content-search-trash": "php tests/Unit/ContentSearchTrashTest.php",
     "test:unit:governance-lock": "php tests/Unit/GovernanceLockWriteTest.php",
+    "test:unit:slang-sync": "php tests/Unit/SLangSyncTest.php",
     "test:feature:dispatch-idempotency": "php tests/Feature/DispatchIdempotencyBehaviorTest.php",
     "test:feature:dispatch-async-failover": "php tests/Feature/DispatchAsyncFailoverBehaviorTest.php",
     "test:feature:dispatch-materialization": "php tests/Feature/DispatchMaterializationPolicyTest.php",
@@ -56,6 +63,7 @@
     "test:integration:closure": "php tests/Integration/ClosureTableInvariantsHttpTest.php",
     "test:integration:migrations": "php tests/Integration/MigrationCycleRuntimeTest.php",
     "test:integration:runtime": "php tests/Integration/RuntimeIntegrationHttpTest.php",
+    "test:integration:extras-redaction": "php tests/Integration/ExtrasDiagnosticsRedactionTest.php",
     "test:phase25": "php tests/Phase25/ContractsAndPipelineTest.php",
     "test:phase25:raw-tv": "php tests/Phase25/RawTvDslContractTest.php",
     "test:phase3": "php tests/Phase3/GateCAndSecurityStructureTest.php",
@@ -84,6 +92,8 @@
       "@test:unit:redactor",
       "@test:unit:security-policy",
       "@test:unit:scope-policy",
+      "@test:unit:extras-admin",
+      "@test:unit:extras-worker-environment",
       "@test:unit:call-permissions",
       "@test:unit:api-auth-mode",
       "@test:unit:server-registry",
@@ -94,10 +104,14 @@
       "@test:unit:tool-registry",
       "@test:unit:tool-catalog",
       "@test:unit:tool-catalog-cleanup",
+      "@test:unit:chunk-files",
       "@test:unit:connection-name",
+      "@test:unit:manager-theme-mode",
       "@test:unit:tool-definitions",
       "@test:unit:tool-error",
+      "@test:unit:content-search-trash",
       "@test:unit:governance-lock",
+      "@test:unit:slang-sync",
       "@test:phase25",
       "@test:phase25:raw-tv",
       "@test:phase3",
@@ -121,7 +135,8 @@
       "@test:integration:transport",
       "@test:integration:closure",
       "@test:integration:toolset-v2",
-      "@test:integration:runtime"
+      "@test:integration:runtime",
+      "@test:integration:extras-redaction"
     ]
   },
   "extra": {

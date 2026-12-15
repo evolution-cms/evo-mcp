@@ -29,6 +29,7 @@ use EvolutionCMS\eMCP\Services\TokenService;
 use EvolutionCMS\eMCP\Services\ToolListNotifications;
 use EvolutionCMS\eMCP\Services\ToolRegistry;
 use EvolutionCMS\eMCP\Support\CustomConfigPath;
+use EvolutionCMS\eMCP\Support\ExtrasWorkerEnvironment;
 use EvolutionCMS\eMCP\Support\Redactor;
 use EvolutionCMS\eMCP\Support\SettingsFile;
 use Illuminate\Cache\FileStore;
@@ -82,6 +83,7 @@ class eMCPServiceProvider extends ServiceProvider
         $this->loadApiRoutes();
 
         if ($this->app->runningInConsole()) {
+            ExtrasWorkerEnvironment::configure();
             $this->registerCommands();
             $this->publishResources();
         }

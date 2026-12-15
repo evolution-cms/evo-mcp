@@ -7,7 +7,7 @@
 
 ## Phase -1 — Pre-flight Spikes
 - [x] Validate provider interception viability without `class_alias` (container/provider replacement spike).
-- [x] Run upstream adapter smoke against current `laravel/mcp` window (`^0.5.x`).
+- [x] Run upstream adapter smoke against current `laravel/mcp` window (`^1.2.1`).
 
 Artifacts:
 - spike report (`docs/spikes/provider-interception.md`)

@@ -282,6 +282,7 @@ try {
 
     // Exercise one successful call for each remaining tool, using only disposable CMS records.
     $read('search', ['limit' => 5, 'parent' => $root, 'with_tvs' => [$name1]]);
+    ids($read('search', ['limit' => 50, 'parent' => $root, 'deleted' => true]), [$trashed], 'search deleted=true lists trashed documents');
     check($read('get', ['id' => $chainEnd + 99])->item === null, 'content.get missing item output');
     call($url, $admin, $tools, 'evo.model.list', ['model' => 'SiteTemplate', 'limit' => 1]);
     call($url, $admin, $tools, 'evo.model.get', ['model' => 'SiteTemplate', 'id' => $template]);

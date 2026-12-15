@@ -104,6 +104,9 @@ return [
         'enable_destructive_tools' => false,
         // Writing code the server executes (PHP, code bindings). Off: refused, even for admins.
         'enable_code_tools' => false,
+        // Installing and uninstalling Extras over the API (admin/extras/*). Off: both are refused.
+        // Install also needs enable_write_tools, uninstall also enable_destructive_tools.
+        'enable_extras_mutations' => false,
     ],
 
     'actor' => [

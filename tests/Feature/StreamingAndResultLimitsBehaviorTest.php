@@ -17,6 +17,11 @@ namespace Symfony\Component\HttpFoundation {
         {
             return $this->headers[strtolower($name)] ?? $default;
         }
+
+        public function has(string $name): bool
+        {
+            return isset($this->headers[strtolower($name)]);
+        }
     }
 
     class Response
@@ -31,6 +36,11 @@ namespace Symfony\Component\HttpFoundation {
         public function getStatusCode(): int
         {
             return $this->status;
+        }
+
+        public function isSuccessful(): bool
+        {
+            return $this->status >= 200 && $this->status < 300;
         }
 
         public function getContent(): string
@@ -182,7 +192,7 @@ namespace Laravel\Mcp\Server\Transport {
     {
         public static ?Response $nextResponse = null;
 
-        public function __construct(Request $request, string $sessionId)
+        public function __construct(Request $request)
         {
         }
 
@@ -393,6 +403,10 @@ namespace {
 
     $initializeResponseOk = $controller($initializeRequest, 'content');
     assertTrue($initializeResponseOk->getStatusCode() === 200, 'initialize should pass when result size is within limits');
+    assertTrue(
+        preg_match('/\A[0-9a-f]{32}\z/', (string)$initializeResponseOk->headers->get('MCP-Session-Id')) === 1,
+        'initialize should issue an MCP-Session-Id, which laravel/mcp 1.x no longer does'
+    );
     $initBodyOk = json_decode($initializeResponseOk->getContent(), true);
     assertTrue(($initBodyOk['result']['serverInfo']['platform'] ?? null) === 'eMCP', 'initialize should inject platform metadata');
     assertTrue(($initBodyOk['result']['capabilities']['evo']['toolsetVersion'] ?? null) === '2.0', 'initialize should inject toolsetVersion');

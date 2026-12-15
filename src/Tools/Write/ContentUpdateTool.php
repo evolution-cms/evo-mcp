@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace EvolutionCMS\eMCP\Tools\Write;
 
+use EvolutionCMS\eMCP\Support\SLangSync;
 use EvolutionCMS\eMCP\Support\ToolContract;
 
 use EvolutionCMS\DocumentManager\Facades\DocumentManager;
 use EvolutionCMS\Exceptions\ServiceActionException;
 use EvolutionCMS\Exceptions\ServiceValidationException;
 use EvolutionCMS\Models\SiteContent;
+use EvolutionCMS\Models\SiteTmplvar;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Validation\ValidationException;
@@ -19,7 +21,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
 #[Name('evo.write.content.update')]
-#[Description('Update document fields and TVs together in one transaction. Requires the Evo save_document permission. Changing published, pub_date or unpub_date also requires publish_document. For a standalone publish or unpublish action use evo.write.content.publish.')]
+#[Description('Update document fields and TVs together in one transaction. Requires the Evo save_document permission. Changing published, pub_date or unpub_date also requires publish_document. For a standalone publish or unpublish action use evo.write.content.publish. With sLang, the default language\'s translation of the text fields and TVs is updated too; other languages keep their text.')]
 /** Save a partial document update through the transactional DocumentManager API. */
 class ContentUpdateTool extends BaseWriteTool
 {
@@ -52,13 +54,30 @@ class ContentUpdateTool extends BaseWriteTool
         }
 
         $this->requirePermission('save_document');
+        $tvValues = $this->tvValues($tvs);
+        $save = fn(): array => DocumentManager::editPatch($id, $fields, $tvValues, function (SiteContent $document) use ($id, $fields): void {
+            $this->requireDocumentAccess($id);
+            $this->requireUnlocked(7, $id);
+            if (isset($fields['parent']) && (int)$fields['parent'] !== (int)$document->parent) {
+                $this->requireDocumentAccess(0, (int)$fields['parent']);
+            }
+        });
+        $lang = SLangSync::defaultLanguage();
         try {
-            $result = DocumentManager::editPatch($id, $fields, $this->tvValues($tvs), function (SiteContent $document) use ($id, $fields): void {
-                $this->requireDocumentAccess($id);
-                $this->requireUnlocked(7, $id);
-                if (isset($fields['parent']) && (int)$fields['parent'] !== (int)$document->parent) {
-                    $this->requireDocumentAccess(0, (int)$fields['parent']);
-                }
+            // One transaction, so the cache clear editPatch defers to commit also sees the sLang rows.
+            $result = $lang === null ? $save() : (new SiteContent())->getConnection()->transaction(function () use ($save, $lang, $id, $fields, $tvValues): array {
+                $result = $save();
+                $document = $result['document'];
+                $tvIds = $tvValues === [] ? [] : SiteTmplvar::query()->whereIn('name', array_keys($tvValues))->pluck('id', 'name')->all();
+                SLangSync::syncDefault(
+                    $lang,
+                    $id,
+                    array_intersect_key($document->getAttributes(), $fields),
+                    $tvValues,
+                    array_map('intval', $tvIds)
+                );
+
+                return $result;
             });
         } catch (ModelNotFoundException) {
             throw ValidationException::withMessages(['id' => "Document [{$id}] not found."]);

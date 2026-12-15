@@ -71,6 +71,27 @@ namespace {
     $config['cms.settings.eMCP.security.enable_write_tools'] = true;
     assertTrue(!$policy->isWriteToolDenied('evo.write.publish'), 'Write tools should be allowed when feature flag enabled');
 
+    $extras = static function (bool $extras, bool $write, bool $destructive) use (&$config): void {
+        $config['cms.settings.eMCP.security.enable_extras_mutations'] = $extras;
+        $config['cms.settings.eMCP.security.enable_write_tools'] = $write;
+        $config['cms.settings.eMCP.security.enable_destructive_tools'] = $destructive;
+    };
+    unset($config['cms.settings.eMCP.security.enable_write_tools']);
+    assertTrue($policy->isExtrasMutationDenied('install'), 'Extras install must be denied by default');
+    assertTrue($policy->isExtrasMutationDenied('uninstall'), 'Extras uninstall must be denied by default');
+    $extras(false, true, true);
+    assertTrue($policy->isExtrasMutationDenied('install'), 'Extras install needs its own opt-in');
+    assertTrue($policy->isExtrasMutationDenied('uninstall'), 'Extras uninstall needs its own opt-in');
+    $extras(true, false, true);
+    assertTrue($policy->isExtrasMutationDenied('install'), 'Extras install follows the write policy');
+    assertTrue($policy->isExtrasMutationDenied('uninstall'), 'Extras uninstall follows the write policy');
+    $extras(true, true, false);
+    assertTrue(!$policy->isExtrasMutationDenied('install'), 'Extras install is allowed with the opt-in and write tools');
+    assertTrue($policy->isExtrasMutationDenied('uninstall'), 'Extras uninstall follows the destructive policy');
+    $extras(true, true, true);
+    assertTrue(!$policy->isExtrasMutationDenied('uninstall'), 'Extras uninstall is allowed with all three policies');
+    assertTrue($policy->isExtrasMutationDenied('list'), 'Only install and uninstall are Extras mutations');
+
     $toolName = $policy->resolveToolName([
         'method' => 'tools/call',
         'params' => ['name' => 'evo.content.search'],

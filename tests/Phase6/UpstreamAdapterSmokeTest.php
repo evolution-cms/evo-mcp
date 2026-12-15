@@ -26,7 +26,7 @@ assertTrue(is_array($composer), 'composer.json is invalid JSON in upstream smoke
 
 $constraint = trim((string)($composer['require']['laravel/mcp'] ?? ''));
 assertTrue($constraint !== '', 'Missing laravel/mcp requirement in composer.json');
-assertTrue(str_starts_with($constraint, '^0.5'), 'laravel/mcp compatibility window must be ^0.5.x');
+assertTrue(str_starts_with($constraint, '^1.'), 'laravel/mcp compatibility window must be ^1.x');
 
 $shimPath = $root . '/src/Support/AutoloadShims.php';
 $shimContent = file_get_contents($shimPath);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace EvolutionCMS\eMCP\Http\Controllers\Concerns;
 
+use EvolutionCMS\eMCP\Support\ManagerThemeMode;
 use Illuminate\Http\Response;
 
 /**
@@ -49,10 +50,10 @@ trait ManagerPage
 
     private function isDarkTheme(): bool
     {
-        $modes = ['', 'lightness', 'light', 'dark', 'darkness'];
-        $index = isset($_COOKIE['MODX_themeMode']) ? (int)$_COOKIE['MODX_themeMode'] : (int)evo()->getConfig('manager_theme_mode');
+        $style = ManagerThemeMode::style($_COOKIE, (int)evo()->getConfig('manager_theme_mode'));
+        $version = evo()->getVersionData('version');
 
-        return in_array($modes[$index] ?? '', ['dark', 'darkness'], true);
+        return ManagerThemeMode::isDarkPage($style, is_string($version) ? $version : '');
     }
 
     private function logManagerAction(string $message): void
