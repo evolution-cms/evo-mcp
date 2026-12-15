@@ -2,4 +2,25 @@
 
 Install and configure `evolution-cms/eopenauthserver` on the same Evo site to allow OAuth sign-in for the API endpoint. Register the MCP client's exact callback URL and provide the client credentials in its connection settings. Point the client at `https://your-site.example/mcp/content`. The user signs in to the Evo manager and approves the requested scopes before the client can call tools.
 
-OAuth runs with the signed-in manager's existing eMCP permissions. Personal access tokens continue to work in `pat` mode. To permit OAuth writes, enable both `auth.oauth.allow_write` and `security.enable_write_tools` and grant the client `mcp:write` during approval.
+OAuth runs with the signed-in manager's existing eMCP permissions. Personal access tokens continue to work in `pat` mode. Set `auth.oauth.enabled` to `false` to turn OAuth sign-in off.
+
+## Scopes
+
+An OAuth client can be granted the same scopes as a personal access token. `mcp:read` and `mcp:call` are the default.
+
+| Scope | Allows | Switch on the MCP settings page |
+|---|---|---|
+| `mcp:read` | List tools and read resources | |
+| `mcp:call` | Call read-only tools | |
+| `mcp:write` | Call tools that change the site | Allow write tools |
+| `mcp:destructive` | Call tools that delete data | Allow destructive tools |
+| `mcp:code` | Save code that runs on the server | Allow writing backend code |
+| `mcp:admin` | Use administrative methods, such as `admin/extras/*` | Allow installing Extras over the API (install and uninstall only) |
+
+- The switches are in **Tools → MCP settings**. They are off by default, apply to the whole site, and cover OAuth clients and tokens alike. There is no separate switch for OAuth writes. A granted scope does nothing while its switch is off.
+- Destructive tools, code and Extras changes also need **Allow write tools**. Installing an Extra needs `mcp:admin` and `mcp:write`; uninstalling one also needs `mcp:destructive` and **Allow destructive tools**.
+- `mcp:write` includes `mcp:call` and `mcp:read`. `mcp:destructive` and `mcp:code` include `mcp:write`. `mcp:call` includes `mcp:read`.
+- The scopes of an OAuth grant are always checked, even when `auth.require_scopes` is `false`.
+- A `401` answer names every scope of the endpoint. A `403 scope_denied` answer names the scopes the client already has plus the missing ones, so the client can ask for all of them again.
+
+Keep the standard values of `auth.write_scope`, `auth.destructive_scope` and `auth.code_scope`. A renamed scope cannot be granted through OAuth or to an `emcp_` token, so calls that need it are refused.

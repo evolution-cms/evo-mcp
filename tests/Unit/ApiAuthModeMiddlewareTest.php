@@ -131,10 +131,13 @@ namespace Illuminate\Http {
         /**
          * @param array<string, mixed> $payload
          */
-        public function __construct(array $payload, int $status = 200)
+        public function __construct(array $payload, int $status = 200, array $headers = [])
         {
             parent::__construct((string)json_encode($payload, JSON_UNESCAPED_SLASHES), $status);
             $this->headers = new HeaderBag();
+            foreach ($headers as $name => $value) {
+                $this->headers->set($name, $value);
+            }
         }
     }
 }
@@ -309,6 +312,7 @@ namespace {
         str_contains((string)(jsonDecodeObject($oauthDenied->getContent())['error']['message'] ?? ''), '[mcp:call]'),
         'OAuth scope denial must name the missing scope'
     );
+    assertTrue($oauthDenied->headers->get('WWW-Authenticate') === null, 'Without eOpenAuthServer a denial carries no OAuth challenge');
 
     $configValues['cms.settings.eMCP.auth.require_scopes'] = true;
     $deniedRequest = new Request('{"jsonrpc":"2.0","method":"tools/call"}', ['server' => 'content']);
@@ -323,6 +327,8 @@ namespace {
         str_contains((string)($scopeDeniedPayload['error']['message'] ?? ''), '[mcp:call]'),
         'Scope denial must name the missing method scope'
     );
+
+    assertTrue($scopeDeniedResponse->headers->get('WWW-Authenticate') === null, 'A JWT denial carries no OAuth challenge');
 
     $writeRequest = new Request(
         '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"evo.write.elements.save","arguments":{}}}',

@@ -68,19 +68,10 @@
 
             <label>Scopes</label>
             <div class="scopes">
-                @foreach ($scopes as $scope)
+                @foreach ($scopes as $scope => $label)
                     <label>
-                        <input type="checkbox" name="scopes[]" value="{{ $scope }}" {{ in_array($scope, ['mcp:read', 'mcp:call'], true) ? 'checked' : '' }}>
-                        <span>
-                            <code>{{ $scope }}</code>
-                            @if ($scope === 'mcp:read') — list tools, read resources
-                            @elseif ($scope === 'mcp:call') — call read-only tools
-                            @elseif ($scope === 'mcp:write') — call <code>evo.write.*</code> tools (still limited by your permissions)
-                            @elseif ($scope === 'mcp:destructive') — call tools that delete data (only if the site allows them)
-                            @elseif ($scope === 'mcp:code') — save snippets, plugins and code bindings that run on the server (only if the site allows it)
-                            @elseif ($scope === 'mcp:admin') — administrative methods
-                            @endif
-                        </span>
+                        <input type="checkbox" name="scopes[]" value="{{ $scope }}" {{ in_array($scope, $defaultScopes, true) ? 'checked' : '' }}>
+                        <span><code>{{ $scope }}</code> — {{ $label }}</span>
                     </label>
                 @endforeach
             </div>

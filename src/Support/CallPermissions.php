@@ -23,7 +23,8 @@ use Throwable;
  * The answer follows the same rules as the gate for DestructiveSite tools on each route:
  * `security.enable_destructive_tools` on, and then
  * - token calls (PAT or sApi JWT): the token carries `auth.destructive_scope` (`mcp:destructive`),
- *   unless scopes are not enforced (`auth.mode = none`, `auth.require_scopes = false`);
+ *   unless scopes are not enforced (`auth.mode = none`, or `auth.require_scopes = false` for
+ *   anything but an OAuth token);
  * - manager-session calls (no token): a logged-in manager with the eMCP permission
  *   (`acl.permission`), as the manager route requires;
  * - anything else (CLI, worker, no request): refused.
@@ -89,7 +90,10 @@ final class CallPermissions
     private static function scopeGranted(Request $request, string $key, string $default): bool
     {
         $mode = strtolower(trim((string)config('cms.settings.eMCP.auth.mode', 'sapi_jwt')));
-        if ($mode === 'none' || !(bool)config('cms.settings.eMCP.auth.require_scopes', true)) {
+        // As in EnsureMcpScopes: require_scopes = false does not lift the scopes of an OAuth grant.
+        $enforced = $request->attributes->get('emcp.auth.mode') === 'oauth'
+            || (bool)config('cms.settings.eMCP.auth.require_scopes', true);
+        if ($mode === 'none' || !$enforced) {
             return true;
         }
 
