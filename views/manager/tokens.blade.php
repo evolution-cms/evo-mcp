@@ -126,7 +126,12 @@
 
         <h2 style="margin-top:22px">Connect an agent</h2>
         <p class="muted">Endpoint: <code>{{ $endpointUrl }}</code></p>
-        <p class="muted">Claude Code:</p>
+@if ($oauth)
+        <p><strong>{{ __('eMCP::global.connections.agent_title') }}</strong></p>
+        <p class="muted">{{ __('eMCP::global.connections.agent_hint') }}</p>
+        <span class="token">{{ $endpointUrl }}</span>
+@endif
+        <p class="muted" style="margin-top:14px">Claude Code:</p>
 <pre>claude mcp add --transport http --scope user {{ $connectionName }} {{ $endpointUrl }} \
   --header "Authorization: Bearer &lt;token&gt;"</pre>
         <p class="muted">Codex (<code>~/.codex/config.toml</code>):</p>
@@ -135,5 +140,90 @@ url = "{{ $endpointUrl }}"
 bearer_token_env_var = "{{ $tokenEnvVar }}"</pre>
     </section>
 </div>
+
+@if ($oauth)
+<section class="card" style="margin-top:18px">
+    <h2>{{ __('eMCP::global.connections.title') }}</h2>
+    <p class="muted">{{ __('eMCP::global.connections.intro') }}</p>
+    @if ($connections === [])
+        <p class="muted">{{ __('eMCP::global.connections.none') }}</p>
+    @else
+        <table>
+            <thead>
+            <tr><th>{{ __('eMCP::global.connections.app') }}</th><th>{{ __('eMCP::global.connections.host') }}</th><th>{{ __('eMCP::global.connections.scopes') }}</th><th>{{ __('eMCP::global.connections.connected') }}</th><th>{{ __('eMCP::global.connections.used') }}</th><th></th></tr>
+            </thead>
+            <tbody>
+            @foreach ($connections as $connection)
+                <tr>
+                    <td>{{ $connection['app_name'] }}</td>
+                    <td>{{ $connection['host'] }}</td>
+                    <td>@foreach ($connection['scopes'] as $scope)<span class="pill">{{ $scope }}</span>@endforeach</td>
+                    <td>{{ date('Y-m-d H:i', (int)$connection['connected_at']) }}</td>
+                    <td>{{ $connection['last_used_at'] ? date('Y-m-d H:i', (int)$connection['last_used_at']) : __('eMCP::global.connections.never') }}</td>
+                    <td>
+                        <form method="post" action="{{ $revokeBaseUrl }}/connections/{{ $connection['family'] }}/revoke" onsubmit="return confirm({{ json_encode(__('eMCP::global.connections.confirm')) }});">
+                            {!! csrf_field() !!}
+                            <button class="btn link" type="submit">{{ __('eMCP::global.connections.disconnect') }}</button>
+                        </form>
+                    </td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    @endif
+
+    <h2 style="margin-top:22px">{{ __('eMCP::global.connections.client_title') }}</h2>
+    <p class="muted">{{ __('eMCP::global.connections.client_intro') }}</p>
+    @if ($newClient['id'] !== '')
+        <div class="notice ok">
+            {{ __('eMCP::global.connections.client_id') }}: <span class="token">{{ $newClient['id'] }}</span>
+            {{ __('eMCP::global.connections.client_secret') }}: <span class="token">{{ $newClient['secret'] }}</span>
+        </div>
+    @endif
+    @if ($manualApps !== [])
+        <form method="post" action="{{ $revokeBaseUrl }}/clients">
+            {!! csrf_field() !!}
+            <label for="emcp-client-app">{{ __('eMCP::global.connections.client_app') }}</label>
+            <select id="emcp-client-app" name="app">
+                @foreach ($manualApps as $app)
+                    <option value="{{ $app['key'] }}">{{ $app['name'] }}</option>
+                @endforeach
+            </select>
+            <label for="emcp-client-callback">{{ __('eMCP::global.connections.client_callback') }}</label>
+            <input type="text" id="emcp-client-callback" name="callback" maxlength="2000" placeholder="https://">
+            <p class="muted">{{ __('eMCP::global.connections.client_callback_hint') }}</p>
+            <label for="emcp-client-name">{{ __('eMCP::global.connections.client_name') }}</label>
+            <input type="text" id="emcp-client-name" name="name" maxlength="100">
+            <button class="btn" type="submit">{{ __('eMCP::global.connections.client_create') }}</button>
+        </form>
+    @endif
+    @if ($manualClients === [])
+        <p class="muted" style="margin-top:14px">{{ __('eMCP::global.connections.client_none') }}</p>
+    @else
+        <table style="margin-top:14px">
+            <thead>
+            <tr><th>{{ __('eMCP::global.connections.client_id') }}</th><th>{{ __('eMCP::global.connections.app') }}</th><th>{{ __('eMCP::global.connections.client_name') }}</th><th>{{ __('eMCP::global.connections.used') }}</th><th></th></tr>
+            </thead>
+            <tbody>
+            @foreach ($manualClients as $client)
+                <tr>
+                    <td><code>{{ $client['client_id'] }}</code></td>
+                    <td>{{ $client['app_name'] }}</td>
+                    <td>{{ $client['name'] }}</td>
+                    <td>{{ $client['last_used_at'] ? date('Y-m-d H:i', (int)$client['last_used_at']) : __('eMCP::global.connections.never') }}</td>
+                    <td>
+                        <form method="post" action="{{ $revokeBaseUrl }}/clients/delete" onsubmit="return confirm({{ json_encode(__('eMCP::global.connections.client_delete_confirm')) }});">
+                            {!! csrf_field() !!}
+                            <input type="hidden" name="client_id" value="{{ $client['client_id'] }}">
+                            <button class="btn link" type="submit">{{ __('eMCP::global.connections.client_delete') }}</button>
+                        </form>
+                    </td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    @endif
+</section>
+@endif
 </body>
 </html>

@@ -20,6 +20,10 @@ if ((bool)config('cms.settings.eMCP.tokens.self_service', true)) {
             Route::get('/tokens', [TokensPageController::class, 'index']);
             Route::post('/tokens', [TokensPageController::class, 'store']);
             Route::post('/tokens/{id}/revoke', [TokensPageController::class, 'revoke'])->whereNumber('id');
+            Route::post('/tokens/connections/{family}/revoke', [TokensPageController::class, 'disconnect'])
+                ->where('family', '[a-f0-9]{64}');
+            Route::post('/tokens/clients', [TokensPageController::class, 'createClient']);
+            Route::post('/tokens/clients/delete', [TokensPageController::class, 'deleteClient']);
         });
 }
 
