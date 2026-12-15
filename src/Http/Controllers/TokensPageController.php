@@ -139,7 +139,7 @@ class TokensPageController
         $this->applyManagerLocale();
 
         $name = '';
-        foreach (OAuthBridge::connections($userId) as $connection) {
+        foreach (OAuthBridge::connections($userId) ?? [] as $connection) {
             if (hash_equals((string)$connection['family'], $family)) {
                 $name = (string)$connection['app_name'];
             }

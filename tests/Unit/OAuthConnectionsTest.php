@@ -85,7 +85,7 @@ namespace EvolutionCMS\eOpenAuthServer {
         public function createForUser(int $userId, string $appKey, array $redirectUris = [], string $name = ''): array
         {
             $GLOBALS['created'][] = [$userId, $appKey, $redirectUris, $name];
-            if ($appKey !== 'gemini' && $appKey !== 'copilot') {
+            if (!in_array($appKey, ['gemini', 'copilot', 'chatgpt'], true)) {
                 throw new InvalidInput('app', 'unknown');
             }
             if ($redirectUris === [] && $appKey === 'copilot') {
@@ -223,6 +223,7 @@ namespace {
         ['copilot', 'https://other.example/', 'callback_invalid'],
         ['gemini', '', null, str_repeat('n', 101), 'name_invalid'],
         ['nope', '', 'app_unknown'],
+        ['chatgpt', 'https://chat.example/cb', 'app_unknown'],
     ] as $case) {
         try {
             OAuthBridge::createManualClient(1, $case[0], $case[1], $case[3] ?? '');
@@ -248,7 +249,7 @@ namespace {
     // An older eOAuth2Server without the API: no errors, nothing shown.
     $services[Connections::class] = new class {
     };
-    check([], OAuthBridge::connections(1), 'A failing package yields an empty list');
+    check(null, OAuthBridge::connections(1), 'A failing package is not reported as no connections');
     $services[ManualClients::class] = new class {
         public function forUser(int $userId): array
         {

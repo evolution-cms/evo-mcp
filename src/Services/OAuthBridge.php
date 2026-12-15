@@ -122,11 +122,11 @@ final class OAuthBridge
     }
 
     /**
-     * Live connections of a manager to MCP resources only, newest first.
+     * Live connections of a manager to MCP resources only, newest first. Null when they could not be read.
      *
-     * @return list<array<string, mixed>>
+     * @return list<array<string, mixed>>|null
      */
-    public static function connections(int $userId): array
+    public static function connections(int $userId): ?array
     {
         if (!self::manageable()) {
             return [];
@@ -135,7 +135,7 @@ final class OAuthBridge
             $prefix = app(Issuer::class)->origin() . self::path('');
             $items = app(Connections::class)->forUser($userId);
         } catch (\Throwable) {
-            return [];
+            return null;
         }
 
         return array_values(array_filter($items, static fn($item): bool => is_array($item) && is_string($item['family'] ?? null)
@@ -149,7 +149,7 @@ final class OAuthBridge
         if (preg_match('~^[a-f0-9]{64}$~D', $family) !== 1) {
             return false;
         }
-        foreach (self::connections($userId) as $connection) {
+        foreach (self::connections($userId) ?? [] as $connection) {
             if (hash_equals($connection['family'], $family)) {
                 try {
                     return app(Connections::class)->revokeForUser($userId, $family);
@@ -213,6 +213,9 @@ final class OAuthBridge
     {
         if (!self::manageable()) {
             throw new \InvalidArgumentException('unavailable');
+        }
+        if (!in_array($appKey, array_column(self::manualApps(), 'key'), true)) {
+            throw new \InvalidArgumentException('app_unknown');
         }
         $callback = trim($callback);
         try {

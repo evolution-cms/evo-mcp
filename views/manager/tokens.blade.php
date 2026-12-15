@@ -145,7 +145,9 @@ bearer_token_env_var = "{{ $tokenEnvVar }}"</pre>
 <section class="card" style="margin-top:18px">
     <h2>{{ __('eMCP::global.connections.title') }}</h2>
     <p class="muted">{{ __('eMCP::global.connections.intro') }}</p>
-    @if ($connections === [])
+    @if ($connections === null)
+        <div class="notice err">{{ __('eMCP::global.connections.errors.unavailable') }}</div>
+    @elseif ($connections === [])
         <p class="muted">{{ __('eMCP::global.connections.none') }}</p>
     @else
         <table>
