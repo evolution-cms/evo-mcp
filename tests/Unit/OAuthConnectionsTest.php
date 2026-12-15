@@ -17,9 +17,11 @@ namespace EvolutionCMS\eOpenAuthServer {
 
     final class Issuer
     {
-        public function origin(): string
+        public ?string $origin = 'https://site.example';
+
+        public function origin(): ?string
         {
-            return 'https://site.example';
+            return $this->origin;
         }
     }
 
@@ -187,6 +189,10 @@ namespace {
         AppCatalog::class => new AppCatalog(),
     ];
     check(true, OAuthBridge::manageable(), 'OAuth with the management API is manageable');
+    $services[Issuer::class]->origin = null;
+    check(false, OAuthBridge::manageable(), 'A disabled or misconfigured issuer offers no sign-in');
+    check([], OAuthBridge::manualApps(), 'and no manual clients');
+    $services[Issuer::class]->origin = 'https://site.example';
     check('eoas/access', OAuthBridge::accessPath(), 'The access page path comes from the package');
 
     $config['cms.settings.eMCP.auth.oauth.enabled'] = false;

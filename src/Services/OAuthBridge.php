@@ -110,7 +110,7 @@ final class OAuthBridge
     /** True when OAuth sign-in works and the installed eOAuth2Server has the connection management API. */
     public static function manageable(): bool
     {
-        return self::enabled() && class_exists(Connections::class) && class_exists(ManualClients::class)
+        return self::enabled() && app(Issuer::class)->origin() !== null && class_exists(Connections::class) && class_exists(ManualClients::class)
             && class_exists(AppCatalog::class) && method_exists(Connections::class, 'forUser')
             && method_exists(Connections::class, 'revokeForUser') && method_exists(ManualClients::class, 'createForUser');
     }
