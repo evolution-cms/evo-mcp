@@ -192,6 +192,9 @@ namespace {
     $services[Issuer::class]->origin = null;
     check(false, OAuthBridge::manageable(), 'A disabled or misconfigured issuer offers no sign-in');
     check([], OAuthBridge::manualApps(), 'and no manual clients');
+    check('eoas/access', OAuthBridge::accessPath(), 'but the access page, where it is fixed, stays reachable');
+    check(false, str_contains(file_get_contents(dirname(__DIR__, 2) . '/src/Http/Controllers/SettingsPageController.php'), 'manageable()'),
+        'The settings page links to it whether or not sign-in works');
     $services[Issuer::class]->origin = 'https://site.example';
     check('eoas/access', OAuthBridge::accessPath(), 'The access page path comes from the package');
 

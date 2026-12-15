@@ -47,7 +47,7 @@ class SettingsPageController
             'filePath' => $this->displayPath(SettingsFile::sitePath()),
             'saveUrl' => ManagerUrl::to('emcp/settings'),
             'tokensUrl' => ManagerUrl::to('emcp/tokens'),
-            'accessUrl' => OAuthBridge::manageable() && ($path = OAuthBridge::accessPath()) !== null ? ManagerUrl::to($path) : '',
+            'accessUrl' => ($path = OAuthBridge::accessPath()) !== null ? ManagerUrl::to($path) : '',
             'message' => $this->pullFlash('message'),
             'error' => $this->pullFlash('error'),
             'darkTheme' => $this->isDarkTheme(),
