@@ -7,6 +7,7 @@ namespace EvolutionCMS\eMCP\Http\Controllers;
 use Carbon\Carbon;
 use EvolutionCMS\eMCP\Http\Controllers\Concerns\ManagerPage;
 use EvolutionCMS\eMCP\Models\EmcpToken;
+use EvolutionCMS\eMCP\Services\OAuthBridge;
 use EvolutionCMS\eMCP\Services\TokenService;
 use EvolutionCMS\eMCP\Support\ManagerUrl;
 use EvolutionCMS\eMCP\Support\McpConnectionName;
@@ -54,6 +55,7 @@ class TokensPageController
             $endpointUrl = $request->getSchemeAndHttpHost() . $endpointUrl;
         }
         $connectionName = McpConnectionName::fromEndpoint($endpointUrl);
+        $oauth = OAuthBridge::manageable();
 
         return view('eMCP::manager.tokens', [
             'tokens' => $tokens,
@@ -70,6 +72,14 @@ class TokensPageController
             'message' => $this->pullFlash('message'),
             'error' => $this->pullFlash('error'),
             'darkTheme' => $this->isDarkTheme(),
+            'oauth' => $oauth,
+            'connections' => $oauth ? OAuthBridge::connections($userId) : [],
+            'manualApps' => $oauth ? OAuthBridge::manualApps() : [],
+            'manualClients' => $oauth ? OAuthBridge::manualClients($userId) : [],
+            'newClient' => $oauth ? [
+                'id' => $this->pullFlash('client_id'),
+                'secret' => $this->pullFlash('client_secret'),
+            ] : ['id' => '', 'secret' => ''],
             'settingsUrl' => evo()->hasPermission('settings', 'mgr') ? ManagerUrl::to('emcp/settings') : '',
         ]);
     }
@@ -118,6 +128,71 @@ class TokensPageController
         $this->logManagerAction('Revoked MCP token "' . $token->name . '"');
 
         return $this->back('message', 'Token "' . $token->name . '" revoked.');
+    }
+
+    public function disconnect(Request $request, string $family): Response
+    {
+        $userId = $this->currentUserId();
+        if ($userId === null) {
+            return $this->forbidden();
+        }
+        $this->applyManagerLocale();
+
+        $name = '';
+        foreach (OAuthBridge::connections($userId) ?? [] as $connection) {
+            if (hash_equals((string)$connection['family'], $family)) {
+                $name = (string)$connection['app_name'];
+            }
+        }
+        if ($name === '' || !OAuthBridge::disconnect($userId, $family)) {
+            return $this->back('error', __('eMCP::global.connections.not_found'));
+        }
+        $this->logManagerAction('Disconnected MCP app "' . $name . '"');
+
+        return $this->back('message', str_replace(':app', $name, __('eMCP::global.connections.disconnected')));
+    }
+
+    public function createClient(Request $request): Response
+    {
+        $userId = $this->currentUserId();
+        if ($userId === null) {
+            return $this->forbidden();
+        }
+        $this->applyManagerLocale();
+
+        try {
+            $client = OAuthBridge::createManualClient(
+                $userId,
+                (string)$request->input('app', ''),
+                (string)$request->input('callback', ''),
+                (string)$request->input('name', ''),
+            );
+        } catch (InvalidArgumentException $e) {
+            return $this->back('error', __('eMCP::global.connections.errors.' . $e->getMessage()));
+        }
+
+        $this->logManagerAction('Created MCP OAuth client "' . $client['client_id'] . '"');
+        $this->flash('client_id', $client['client_id']);
+        $this->flash('client_secret', $client['client_secret']);
+
+        return $this->back('message', __('eMCP::global.connections.client_created'));
+    }
+
+    public function deleteClient(Request $request): Response
+    {
+        $userId = $this->currentUserId();
+        if ($userId === null) {
+            return $this->forbidden();
+        }
+        $this->applyManagerLocale();
+
+        $clientId = (string)$request->input('client_id', '');
+        if (!OAuthBridge::deleteManualClient($userId, $clientId)) {
+            return $this->back('error', __('eMCP::global.connections.not_found'));
+        }
+        $this->logManagerAction('Deleted MCP OAuth client "' . $clientId . '"');
+
+        return $this->back('message', __('eMCP::global.connections.client_deleted'));
     }
 
     private function currentUserId(): ?int

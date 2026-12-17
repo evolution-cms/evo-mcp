@@ -24,3 +24,14 @@ An OAuth client can be granted the same scopes as a personal access token. `mcp:
 - A `401` answer names every scope of the endpoint. A `403 scope_denied` answer names the scopes the client already has plus the missing ones, so the client can ask for all of them again.
 
 Keep the standard values of `auth.write_scope`, `auth.destructive_scope` and `auth.code_scope`. A renamed scope cannot be granted through OAuth or to an `emcp_` token, so calls that need it are refused.
+
+## Connected apps
+
+When OAuth sign-in works and the installed eOAuth2Server is recent enough, **Tools → MCP tokens** shows two more blocks. Without either, they are hidden.
+
+- **Connected apps** lists the apps you approved for an MCP endpoint of this site: app, host, scopes, when it was approved and last used. **Disconnect** ends one connection after a confirmation. You see and end your own connections only. Connections to other resources of the site are managed on the **OAuth access** page of eOAuth2Server.
+- **Client ID for a chat** is for chats that ask for a client ID and secret (Gemini, Le Chat and others). Pick an enabled app and, for apps that register a callback pattern, paste the exact callback URL the chat shows. The client ID and secret are shown once, like a token. Your own clients are listed and can be deleted, which ends their connections.
+
+The endpoint address under **Connect an agent** is the one to give ChatGPT, Claude and other chats. **MCP settings** links to **OAuth access** when eOAuth2Server is installed.
+
+A request to `/mcp/content/` (with a trailing slash) is accepted as the same resource. A `401` answer points to the address without the slash.

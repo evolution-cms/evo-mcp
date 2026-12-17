@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace EvolutionCMS\eMCP\Services;
 
+use EvolutionCMS\eOpenAuthServer\AccessController;
+use EvolutionCMS\eOpenAuthServer\AppCatalog;
+use EvolutionCMS\eOpenAuthServer\CallbackPattern;
 use EvolutionCMS\eOpenAuthServer\ClientRegistry;
+use EvolutionCMS\eOpenAuthServer\Connections;
 use EvolutionCMS\eOpenAuthServer\Credentials;
+use EvolutionCMS\eOpenAuthServer\InvalidInput;
+use EvolutionCMS\eOpenAuthServer\ManualClients;
 use EvolutionCMS\eOpenAuthServer\Issuer;
 use EvolutionCMS\eOpenAuthServer\ResourceRegistry;
 use EvolutionCMS\Models\User;
@@ -101,6 +107,143 @@ final class OAuthBridge
         return ['WWW-Authenticate' => $challenge, 'Access-Control-Expose-Headers' => 'WWW-Authenticate'];
     }
 
+    /** True when OAuth sign-in works and the installed eOAuth2Server has the connection management API. */
+    public static function manageable(): bool
+    {
+        return self::enabled() && app(Issuer::class)->origin() !== null && class_exists(Connections::class) && class_exists(ManualClients::class)
+            && class_exists(AppCatalog::class) && method_exists(Connections::class, 'forUser')
+            && method_exists(Connections::class, 'revokeForUser') && method_exists(ManualClients::class, 'createForUser');
+    }
+
+    /** Path of the "OAuth access" manager page of eOAuth2Server, or null when it is not installed. */
+    public static function accessPath(): ?string
+    {
+        return class_exists(AccessController::class) && defined(AccessController::class . '::PATH') ? AccessController::PATH : null;
+    }
+
+    /**
+     * Live connections of a manager to MCP resources only, newest first. Null when they could not be read.
+     *
+     * @return list<array<string, mixed>>|null
+     */
+    public static function connections(int $userId): ?array
+    {
+        if (!self::manageable()) {
+            return [];
+        }
+        try {
+            $prefix = app(Issuer::class)->origin() . self::path('');
+            $items = app(Connections::class)->forUser($userId);
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return array_values(array_filter($items, static fn($item): bool => is_array($item) && is_string($item['family'] ?? null)
+            && is_string($item['resource'] ?? null)
+            && preg_match('~^' . preg_quote($prefix, '~') . '[A-Za-z0-9_-]+$~D', $item['resource']) === 1));
+    }
+
+    /** Ends one of the manager's own MCP connections. False for anything else, including other resources. */
+    public static function disconnect(int $userId, string $family): bool
+    {
+        if (preg_match('~^[a-f0-9]{64}$~D', $family) !== 1) {
+            return false;
+        }
+        foreach (self::connections($userId) ?? [] as $connection) {
+            if (hash_equals($connection['family'], $family)) {
+                try {
+                    return app(Connections::class)->revokeForUser($userId, $family);
+                } catch (\Throwable) {
+                    return false;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Enabled applications that can get a manually created client.
+     *
+     * @return list<array{key: string, name: string, callbacks: list<string>, exact: bool}>
+     */
+    public static function manualApps(): array
+    {
+        if (!self::manageable()) {
+            return [];
+        }
+        try {
+            $apps = app(AppCatalog::class)->enabled();
+        } catch (\Throwable) {
+            return [];
+        }
+        $result = [];
+        foreach ($apps as $app) {
+            if (!in_array('manual', $app['registration'] ?? [], true)) {
+                continue;
+            }
+            $exact = array_values(array_filter($app['callbacks'], static fn($callback): bool => is_string($callback)
+                && (CallbackPattern::parse($callback)?->isExact() ?? false)));
+            $result[] = ['key' => (string)$app['key'], 'name' => (string)$app['name'], 'callbacks' => $exact, 'exact' => $exact !== []];
+        }
+
+        return $result;
+    }
+
+    /** @return list<array<string, mixed>> */
+    public static function manualClients(int $userId): array
+    {
+        if (!self::manageable()) {
+            return [];
+        }
+        try {
+            return array_values(app(ManualClients::class)->forUser($userId));
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    /**
+     * A blank callback means the exact ones of the application; patterns need an explicit callback.
+     *
+     * @return array{client_id: string, client_secret: string, created_at: int}
+     * @throws \InvalidArgumentException whose message is a key under eMCP::global.connections.errors
+     */
+    public static function createManualClient(int $userId, string $appKey, string $callback, string $name): array
+    {
+        if (!self::manageable()) {
+            throw new \InvalidArgumentException('unavailable');
+        }
+        if (!in_array($appKey, array_column(self::manualApps(), 'key'), true)) {
+            throw new \InvalidArgumentException('app_unknown');
+        }
+        $callback = trim($callback);
+        try {
+            return app(ManualClients::class)->createForUser($userId, $appKey, $callback === '' ? [] : [$callback], $name);
+        } catch (InvalidInput $e) {
+            throw new \InvalidArgumentException(match (true) {
+                $e->field === 'redirect_uris' && $e->reason === 'required' => 'callback_required',
+                $e->field === 'redirect_uris' => 'callback_invalid',
+                $e->field === 'name' => 'name_invalid',
+                default => 'app_unknown',
+            });
+        } catch (\Throwable) {
+            throw new \InvalidArgumentException('unavailable');
+        }
+    }
+
+    public static function deleteManualClient(int $userId, string $clientId): bool
+    {
+        if (!self::manageable() || preg_match('~^[\x21-\x7e]{1,200}$~D', $clientId) !== 1) {
+            return false;
+        }
+        try {
+            return app(ManualClients::class)->deleteForUser($userId, $clientId);
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
     private static function mayUse(int $userId, string $handle): bool
     {
         $user = User::query()->with('attributes')->find($userId);
@@ -134,7 +277,10 @@ final class OAuthBridge
         $path = self::path((string)$request->route('server', ''));
         $registration = app(ResourceRegistry::class)->find($path);
 
-        return $registration === null || $request->getPathInfo() !== $path ? null : [$issuer->origin(), $path, $registration];
+        // A trailing slash names the same resource; the challenge points to the canonical address.
+        $requested = $request->getPathInfo();
+
+        return $registration === null || ($requested !== $path && $requested !== $path . '/') ? null : [$issuer->origin(), $path, $registration];
     }
 
     private static function path(string $handle): string
