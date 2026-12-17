@@ -45,8 +45,8 @@ class SettingsPageController
         return view('eMCP::manager.settings', [
             'fields' => $fields,
             'filePath' => $this->displayPath(SettingsFile::sitePath()),
-            'saveUrl' => ManagerUrl::to('emcp/settings'),
-            'tokensUrl' => ManagerUrl::to('emcp/tokens'),
+            'saveUrl' => ManagerUrl::page('settings'),
+            'tokensUrl' => ManagerUrl::page('tokens'),
             'accessUrl' => ($path = OAuthBridge::accessPath()) !== null ? ManagerUrl::to($path) : '',
             'message' => $this->pullFlash('message'),
             'error' => $this->pullFlash('error'),
@@ -104,6 +104,6 @@ class SettingsPageController
     {
         $this->flash($flashKey, $flashValue);
 
-        return redirect()->to(ManagerUrl::to('emcp/settings'));
+        return redirect()->to(ManagerUrl::page('settings'));
     }
 }

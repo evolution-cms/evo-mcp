@@ -22,19 +22,26 @@ trait ManagerPage
 
     /**
      * One-shot messages ride on Evo's native session: the manager's Laravel session store is not
-     * reliably shared across a redirect, the PHP session always is.
+     * reliably shared across a redirect, the PHP session always is. A message is kept for the manager
+     * who caused it, as a login keeps the session, so another manager signing in
+     * in the same browser must not see a token or client secret that was not shown yet.
      */
     private function flash(string $key, string $value): void
     {
-        $_SESSION[static::FLASH_KEY][$key] = $value;
+        $_SESSION[static::FLASH_KEY][$key] = ['user' => $this->flashOwner(), 'value' => $value];
     }
 
     private function pullFlash(string $key): string
     {
-        $value = (string)($_SESSION[static::FLASH_KEY][$key] ?? '');
+        $entry = $_SESSION[static::FLASH_KEY][$key] ?? null;
         unset($_SESSION[static::FLASH_KEY][$key]);
 
-        return $value;
+        return is_array($entry) && ($entry['user'] ?? null) === $this->flashOwner() ? (string)($entry['value'] ?? '') : '';
+    }
+
+    private function flashOwner(): int
+    {
+        return (int)evo()->getLoginUserID('mgr');
     }
 
     /**

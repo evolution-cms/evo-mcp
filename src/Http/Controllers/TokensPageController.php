@@ -62,8 +62,8 @@ class TokensPageController
             'scopes' => TokenService::scopeLabels(),
             'defaultScopes' => TokenService::DEFAULT_SCOPES,
             'expiryChoices' => self::EXPIRY_CHOICES,
-            'createUrl' => ManagerUrl::to('emcp/tokens'),
-            'revokeBaseUrl' => ManagerUrl::to('emcp/tokens'),
+            'createUrl' => ManagerUrl::page('tokens'),
+            'revokeBaseUrl' => ManagerUrl::page('tokens'),
             'endpointUrl' => $endpointUrl,
             'connectionName' => $connectionName,
             'tokenEnvVar' => McpConnectionName::tokenEnvVar($connectionName),
@@ -80,7 +80,7 @@ class TokensPageController
                 'id' => $this->pullFlash('client_id'),
                 'secret' => $this->pullFlash('client_secret'),
             ] : ['id' => '', 'secret' => ''],
-            'settingsUrl' => evo()->hasPermission('settings', 'mgr') ? ManagerUrl::to('emcp/settings') : '',
+            'settingsUrl' => evo()->hasPermission('settings', 'mgr') ? ManagerUrl::page('settings') : '',
         ]);
     }
 
@@ -223,6 +223,6 @@ class TokensPageController
             $this->flash($flashKey, $flashValue);
         }
 
-        return redirect()->to(ManagerUrl::to('emcp/tokens'));
+        return redirect()->to(ManagerUrl::page('tokens'));
     }
 }
