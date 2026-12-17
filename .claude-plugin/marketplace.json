@@ -60,6 +60,38 @@
       "description": "Dolibarr order export, connection and mapping diagnostics through adolibarr.* tools."
     },
     {
+      "name": "aanalytics",
+      "source": {
+        "source": "github",
+        "repo": "elcreator/aAnalytics"
+      },
+      "description": "Traffic, sources, goals, web vitals, bots and security actors of an Evo site through analytics.* and security.* tools."
+    },
+    {
+      "name": "acloudflare",
+      "source": {
+        "source": "github",
+        "repo": "elcreator/aCloudflare"
+      },
+      "description": "Cloudflare status, edge cache purges, the HTML cache rule and Under Attack mode of an Evo site through cloudflare.* tools."
+    },
+    {
+      "name": "afinasubscriptions",
+      "source": {
+        "source": "github",
+        "repo": "elcreator/aFinaSubscriptions"
+      },
+      "description": "Memberships at risk, one member's subscription, refunds and credit decisions through subscriptions.* tools."
+    },
+    {
+      "name": "apaywall",
+      "source": {
+        "source": "github",
+        "repo": "elcreator/aPaywall"
+      },
+      "description": "A member's access level with its sources and the paywall's health through read-only paywall.* tools."
+    },
+    {
       "name": "litecart-mcp",
       "source": {
         "source": "github",

@@ -3,7 +3,7 @@ name: evolution-cms-mcp
 description: Manages Evolution CMS sites through eMCP tools, including documents, TVs, templates, chunks, users and cache. Use for Evo site edits, checking site Extras or working with Evo MCP extensions.
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   compatibility: Evolution CMS 3.5.2+, PHP 8.3+, evolution-cms/emcp with an MCP client that speaks Streamable HTTP (Claude Code, Codex, Cursor)
   author: Evolution CMS team <dmi3yy@gmail.com>
   tags:
@@ -166,6 +166,10 @@ Other Evo extras add their own tools to the same server, named after the extra
 | `afina.*` | `elcreator/afina`: shop integrations, payments and deliveries | `afina` |
 | `avoucher.*` | `elcreator/avoucher`: gift cards and promo code campaigns | `avoucher` |
 | `adolibarr.*` | `elcreator/adolibarr`: Dolibarr order export, connection and mappings | `adolibarr` |
+| `analytics.*`, `security.*` | `elcreator/aanalytics`: traffic, goals, web vitals, bots, security actors | `aanalytics` |
+| `cloudflare.*` | `elcreator/acloudflare`: Cloudflare cache purge, rules, Under Attack mode | `acloudflare` |
+| `subscriptions.*` | `elcreator/afinasubscriptions`: memberships, refunds and retries | `afinasubscriptions` |
+| `paywall.*` | `elcreator/apaywall`: member access level and paywall health, read-only | `apaywall` |
 
 The `adataforseo` skill covers `adataforseo.create_draft`, `adataforseo.start_job`
 and `adataforseo.undo_change`, including previews, estimates, budgets and permissions.
