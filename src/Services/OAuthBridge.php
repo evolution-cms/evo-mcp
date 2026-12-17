@@ -26,7 +26,11 @@ final class OAuthBridge
         }
 
         $registry = app(ResourceRegistry::class);
-        $scopes = TokenService::scopeLabels();
+        $scopes = TokenService::deferredScopeLabels();
+        // Older eOAuth2Server versions grant every requested scope on a plain "Allow": offer them the defaults only.
+        if (!defined($registry::class . '::CHOOSES_SCOPES')) {
+            $scopes = array_intersect_key($scopes, array_flip(TokenService::DEFAULT_SCOPES));
+        }
         foreach ($servers->allEnabled() as $server) {
             if ($server['transport'] === 'web' && preg_match('~^[A-Za-z0-9_-]+$~D', $server['handle'])) {
                 $handle = $server['handle'];
@@ -190,8 +194,12 @@ final class OAuthBridge
         return $result;
     }
 
-    /** @return list<array<string, mixed>> */
-    public static function manualClients(int $userId): array
+    /**
+     * The manager's own manual clients. Null when they could not be read, so that a failure is not shown as "no clients".
+     *
+     * @return list<array<string, mixed>>|null
+     */
+    public static function manualClients(int $userId): ?array
     {
         if (!self::manageable()) {
             return [];
@@ -199,7 +207,7 @@ final class OAuthBridge
         try {
             return array_values(app(ManualClients::class)->forUser($userId));
         } catch (\Throwable) {
-            return [];
+            return null;
         }
     }
 

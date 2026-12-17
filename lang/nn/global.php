@@ -51,6 +51,7 @@ return [
         'client_deleted' => 'Klienten er sletta. Tilkoplingane hans er fråkopla.',
         'client_delete_confirm' => 'Slette denne klienten? Tilkoplingane hans tek slutt.',
         'client_none' => 'Ingen klientar enno.',
+        'client_list_unavailable' => 'Klientane dine kunne ikkje lastast. Prøv igjen seinare; dei kan framleis vere aktive.',
         'client_delete' => 'Slett',
         'errors' => [
             'unavailable' => 'OAuth-innlogging er ikkje tilgjengeleg.',

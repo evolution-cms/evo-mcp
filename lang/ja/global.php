@@ -51,6 +51,7 @@ return [
         'client_deleted' => 'クライアントを削除しました。その接続は解除されました。',
         'client_delete_confirm' => 'このクライアントを削除しますか？ その接続は終了します。',
         'client_none' => 'クライアントはまだありません。',
+        'client_list_unavailable' => 'クライアントを読み込めませんでした。後でもう一度お試しください。クライアントはまだ有効な可能性があります。',
         'client_delete' => '削除',
         'errors' => [
             'unavailable' => 'OAuth サインインは利用できません。',

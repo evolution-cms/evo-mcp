@@ -51,6 +51,7 @@ return [
         'client_deleted' => '客户端已删除。其连接已断开。',
         'client_delete_confirm' => '删除此客户端？其连接将终止。',
         'client_none' => '暂无客户端。',
+        'client_list_unavailable' => '无法加载您的客户端。请稍后重试；它们可能仍然有效。',
         'client_delete' => '删除',
         'errors' => [
             'unavailable' => 'OAuth 登录不可用。',

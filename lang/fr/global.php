@@ -51,6 +51,7 @@ return [
         'client_deleted' => 'Client supprimé. Ses connexions sont déconnectées.',
         'client_delete_confirm' => 'Supprimer ce client ? Ses connexions prendront fin.',
         'client_none' => 'Aucun client pour le moment.',
+        'client_list_unavailable' => 'Impossible de charger vos clients. Réessayez plus tard ; ils sont peut-être toujours actifs.',
         'client_delete' => 'Supprimer',
         'errors' => [
             'unavailable' => 'La connexion OAuth n’est pas disponible.',

@@ -51,6 +51,7 @@ return [
         'client_deleted' => 'Klienten har raderats. Dess anslutningar har kopplats från.',
         'client_delete_confirm' => 'Radera den här klienten? Dess anslutningar upphör.',
         'client_none' => 'Inga klienter ännu.',
+        'client_list_unavailable' => 'Dina klienter kunde inte läsas in. Försök igen senare; de kan fortfarande vara aktiva.',
         'client_delete' => 'Radera',
         'errors' => [
             'unavailable' => 'OAuth-inloggning är inte tillgänglig.',

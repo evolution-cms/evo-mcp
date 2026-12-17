@@ -51,6 +51,7 @@ return [
         'client_deleted' => 'Klienten er slettet. Dens forbindelser er afbrudt.',
         'client_delete_confirm' => 'Slet denne klient? Dens forbindelser ophører.',
         'client_none' => 'Ingen klienter endnu.',
+        'client_list_unavailable' => 'Dine klienter kunne ikke indlæses. Prøv igen senere; de kan stadig være aktive.',
         'client_delete' => 'Slet',
         'errors' => [
             'unavailable' => 'OAuth-login er ikke tilgængeligt.',

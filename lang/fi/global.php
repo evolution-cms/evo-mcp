@@ -51,6 +51,7 @@ return [
         'client_deleted' => 'Client poistettu. Sen yhteydet on katkaistu.',
         'client_delete_confirm' => 'Poistetaanko tämä client? Sen yhteydet päättyvät.',
         'client_none' => 'Ei vielä clientejä.',
+        'client_list_unavailable' => 'Clientejäsi ei voitu ladata. Yritä myöhemmin uudelleen; ne voivat olla yhä aktiivisia.',
         'client_delete' => 'Poista',
         'errors' => [
             'unavailable' => 'OAuth-kirjautuminen ei ole käytettävissä.',

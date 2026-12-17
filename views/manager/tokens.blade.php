@@ -199,7 +199,9 @@ bearer_token_env_var = "{{ $tokenEnvVar }}"</pre>
             <button class="btn" type="submit">{{ __('eMCP::global.connections.client_create') }}</button>
         </form>
     @endif
-    @if ($manualClients === [])
+    @if ($manualClients === null)
+        <div class="notice err" style="margin-top:14px">{{ __('eMCP::global.connections.client_list_unavailable') }}</div>
+    @elseif ($manualClients === [])
         <p class="muted" style="margin-top:14px">{{ __('eMCP::global.connections.client_none') }}</p>
     @else
         <table style="margin-top:14px">

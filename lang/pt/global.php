@@ -51,6 +51,7 @@ return [
         'client_deleted' => 'Cliente excluído. Suas conexões foram desconectadas.',
         'client_delete_confirm' => 'Excluir este cliente? Suas conexões serão encerradas.',
         'client_none' => 'Nenhum cliente ainda.',
+        'client_list_unavailable' => 'Não foi possível carregar seus clientes. Tente novamente mais tarde; eles podem continuar ativos.',
         'client_delete' => 'Excluir',
         'errors' => [
             'unavailable' => 'O login OAuth não está disponível.',

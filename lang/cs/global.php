@@ -51,6 +51,7 @@ return [
         'client_deleted' => 'Klient byl smazán. Jeho připojení byla odpojena.',
         'client_delete_confirm' => 'Smazat tohoto klienta? Jeho připojení skončí.',
         'client_none' => 'Zatím žádní klienti.',
+        'client_list_unavailable' => 'Vaše klienty se nepodařilo načíst. Zkuste to později; mohou být stále aktivní.',
         'client_delete' => 'Smazat',
         'errors' => [
             'unavailable' => 'Přihlášení přes OAuth není dostupné.',

@@ -51,6 +51,7 @@ return [
         'client_deleted' => 'Klient bol odstránený. Jeho pripojenia boli odpojené.',
         'client_delete_confirm' => 'Odstrániť tohto klienta? Jeho pripojenia skončia.',
         'client_none' => 'Zatiaľ žiadni klienti.',
+        'client_list_unavailable' => 'Vašich klientov sa nepodarilo načítať. Skúste to neskôr; môžu byť stále aktívni.',
         'client_delete' => 'Odstrániť',
         'errors' => [
             'unavailable' => 'Prihlásenie cez OAuth nie je dostupné.',

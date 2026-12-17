@@ -51,6 +51,7 @@ return [
         'client_deleted' => 'Client silindi. Onun qoşulmaları ayrıldı.',
         'client_delete_confirm' => 'Bu client silinsin? Onun qoşulmaları sona çatacaq.',
         'client_none' => 'Hələ client yoxdur.',
+        'client_list_unavailable' => 'Client-ləriniz yüklənə bilmədi. Bir az sonra yenidən cəhd edin; onlar hələ də aktiv ola bilər.',
         'client_delete' => 'Sil',
         'errors' => [
             'unavailable' => 'OAuth girişi əlçatan deyil.',

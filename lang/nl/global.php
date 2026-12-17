@@ -51,6 +51,7 @@ return [
         'client_deleted' => 'Client verwijderd. De bijbehorende koppelingen zijn ontkoppeld.',
         'client_delete_confirm' => 'Deze client verwijderen? De bijbehorende koppelingen eindigen.',
         'client_none' => 'Nog geen clients.',
+        'client_list_unavailable' => 'Je clients konden niet worden geladen. Probeer het later opnieuw; ze zijn mogelijk nog actief.',
         'client_delete' => 'Verwijderen',
         'errors' => [
             'unavailable' => 'OAuth-aanmelding is niet beschikbaar.',

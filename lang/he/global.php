@@ -51,6 +51,7 @@ return [
         'client_deleted' => 'הלקוח נמחק. החיבורים שלו נותקו.',
         'client_delete_confirm' => 'למחוק את הלקוח? החיבורים שלו יסתיימו.',
         'client_none' => 'עדיין אין לקוחות.',
+        'client_list_unavailable' => 'לא ניתן היה לטעון את הלקוחות שלך. נסו שוב מאוחר יותר; ייתכן שהם עדיין פעילים.',
         'client_delete' => 'מחיקה',
         'errors' => [
             'unavailable' => 'הכניסה עם OAuth אינה זמינה.',

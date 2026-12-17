@@ -51,6 +51,7 @@ return [
         'client_deleted' => 'Klient usunięty. Jego połączenia zostały rozłączone.',
         'client_delete_confirm' => 'Usunąć tego klienta? Jego połączenia zostaną zakończone.',
         'client_none' => 'Brak klientów.',
+        'client_list_unavailable' => 'Nie udało się wczytać Twoich klientów. Spróbuj ponownie później; mogą nadal działać.',
         'client_delete' => 'Usuń',
         'errors' => [
             'unavailable' => 'Logowanie OAuth jest niedostępne.',

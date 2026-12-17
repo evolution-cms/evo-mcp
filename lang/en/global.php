@@ -51,6 +51,7 @@ return [
         'client_deleted' => 'Client deleted. Its connections are disconnected.',
         'client_delete_confirm' => 'Delete this client? Its connections will end.',
         'client_none' => 'No clients yet.',
+        'client_list_unavailable' => 'Your clients could not be loaded. Try again later; they may still be active.',
         'client_delete' => 'Delete',
         'errors' => [
             'unavailable' => 'OAuth sign-in is not available.',

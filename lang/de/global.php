@@ -51,6 +51,7 @@ return [
         'client_deleted' => 'Client gelöscht. Seine Verbindungen wurden getrennt.',
         'client_delete_confirm' => 'Diesen Client löschen? Seine Verbindungen enden.',
         'client_none' => 'Noch keine Clients.',
+        'client_list_unavailable' => 'Ihre Clients konnten nicht geladen werden. Versuchen Sie es später erneut; sie sind möglicherweise weiterhin aktiv.',
         'client_delete' => 'Löschen',
         'errors' => [
             'unavailable' => 'Die OAuth-Anmeldung ist nicht verfügbar.',
