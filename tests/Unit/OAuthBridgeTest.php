@@ -326,6 +326,11 @@ namespace {
     assertSame(['mcp:read'], grantedScopes(), 'Unknown scopes and the wildcard grant nothing');
     assertSame(401, call('tools/list', 'retired:scope *')->status, 'A grant without known scopes is refused');
     assertSame(401, call('tools/list', '')->status, 'An empty grant is refused');
+    assertSame(200, call('tools/list', 'mcp:read', path: '/mcp/content/')->status, 'A trailing slash names the same resource');
+    $response = call('tools/list', '', token: '', path: '/mcp/content/');
+    assertSame(401, $response->status, 'A trailing slash without a token is a 401');
+    assertSame(true, str_contains((string)$response->headers->get('WWW-Authenticate'), 'resource_metadata="https://site.example/.well-known/oauth-protected-resource/mcp/content"'), 'The challenge names the canonical address');
+    assertSame(401, call('tools/list', 'mcp:read', path: '/mcp/content//')->status, 'Two slashes are another path');
     assertSame(401, call('tools/list', 'mcp:read', path: '/mcp/content/dispatch')->status, 'A token is valid for its resource only');
 
     // The manager behind the grant is checked on every request.

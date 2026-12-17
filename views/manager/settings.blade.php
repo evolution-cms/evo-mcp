@@ -42,6 +42,9 @@
 </head>
 <body>
 <a class="top-link" href="{{ $tokensUrl }}">{{ __('eMCP::global.menu_tokens') }}</a>
+@if ($accessUrl !== '')
+    <a class="top-link" style="margin-right:14px" href="{{ $accessUrl }}">{{ __('eMCP::global.connections.access_link') }}</a>
+@endif
 <h1>{{ __('eMCP::global.settings.title') }}</h1>
 <p class="muted">{!! str_replace(':path', '<code>' . e($filePath) . '</code>', e(__('eMCP::global.settings.intro'))) !!}</p>
 
