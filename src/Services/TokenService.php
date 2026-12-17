@@ -22,6 +22,22 @@ final class TokenService
     /** @var array<int, string> */
     public const KNOWN_SCOPES = ['mcp:read', 'mcp:call', 'mcp:write', 'mcp:destructive', 'mcp:code', 'mcp:admin'];
 
+    /** Preselected on the tokens page and for OAuth clients. @var array<int, string> */
+    public const DEFAULT_SCOPES = ['mcp:read', 'mcp:call'];
+
+    /**
+     * @return array<string, string> every known scope => its plain-text label
+     */
+    public static function scopeLabels(): array
+    {
+        $labels = [];
+        foreach (self::KNOWN_SCOPES as $scope) {
+            $labels[$scope] = (string)__('eMCP::global.scopes.' . substr($scope, strlen('mcp:')));
+        }
+
+        return $labels;
+    }
+
     /**
      * @param  array<int, string>  $scopes
      * @return array{token: EmcpToken, plaintext: string}

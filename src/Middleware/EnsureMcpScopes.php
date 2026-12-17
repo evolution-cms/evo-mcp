@@ -65,7 +65,7 @@ class EnsureMcpScopes
      */
     private function denied(Request $request, array $missing, bool $oauth): JsonResponse
     {
-        $headers = $oauth ? OAuthBridge::headers($request, 'insufficient_scope', $missing) : [];
+        $headers = $oauth ? OAuthBridge::insufficientScope($request, $missing) : [];
 
         return TransportError::response($request, 403, 'scope_denied', "Scope denied: this call requires the [{$missing[0]}] scope.", $headers);
     }

@@ -128,6 +128,9 @@ namespace {
     // Scopes not enforced: the settings switch alone decides, as for DestructiveSite tools.
     $config['cms.settings.eMCP.auth.require_scopes'] = false;
     assertTrue(CallPermissions::destructiveAllowed($withScopes([])), 'without enforced scopes the switch decides');
+    $oauth = $withScopes(['mcp:read', 'mcp:call']);
+    $oauth->attributes->set('emcp.auth.mode', 'oauth');
+    assertTrue(!CallPermissions::destructiveAllowed($oauth), 'the scopes of an OAuth grant are always enforced');
 
     assertTrue(!CallPermissions::writeAllowed($withScopes(['mcp:write'])), 'write tools off must refuse');
     $config['cms.settings.eMCP.security.enable_write_tools'] = true;

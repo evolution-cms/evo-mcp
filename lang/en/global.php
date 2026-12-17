@@ -13,6 +13,14 @@ return [
         'server_not_found' => 'Server not found',
         'invalid_payload' => 'Invalid payload',
     ],
+    'scopes' => [
+        'read' => 'List tools and read resources',
+        'call' => 'Call read-only tools',
+        'write' => 'Call tools that change the site (only if the site allows them, and within your permissions)',
+        'destructive' => 'Call tools that delete data (only if the site allows them)',
+        'code' => 'Save snippets, plugins and code bindings that run on the server (only if the site allows it)',
+        'admin' => 'Use administrative methods, such as listing and installing Extras',
+    ],
     'menu_settings' => 'MCP settings',
     'settings' => [
         'title' => 'MCP settings',

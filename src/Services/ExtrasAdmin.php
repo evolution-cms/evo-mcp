@@ -37,9 +37,11 @@ final class ExtrasAdmin
     {
         $operation = substr($method, strlen('admin/extras/'));
         $scopes = $this->scopePolicy->resolveExtrasScopes($operation);
-        if ((int)$request->attributes->get('emcp.auth.user_id') <= 0
-            || array_filter($scopes, fn(string $scope): bool => !$this->scopePolicy->requestHasScope($request, $scope)) !== []) {
-            return TransportError::response($request, 403, 'scope_denied', 'An API token with these scopes is required: ' . implode(', ', $scopes));
+        $missing = array_values(array_filter($scopes, fn(string $scope): bool => !$this->scopePolicy->requestHasScope($request, $scope)));
+        if ((int)$request->attributes->get('emcp.auth.user_id') <= 0 || $missing !== []) {
+            $headers = $request->attributes->get('emcp.auth.mode') === 'oauth' ? OAuthBridge::insufficientScope($request, $missing) : [];
+
+            return TransportError::response($request, 403, 'scope_denied', 'An API token with these scopes is required: ' . implode(', ', $scopes), $headers);
         }
 
         if (in_array($method, [self::INSTALL, self::UNINSTALL], true)

@@ -2,7 +2,7 @@
 
 ## Unreleased — Toolset 2.0
 
-- Optional OAuth bearer authentication through `evolution-cms/eopenauthserver`, next to personal access tokens in `pat` mode: 401 and 403 answers advertise the protected resource metadata and the missing scopes, and calls run as the manager who approved the client. Writes stay off until `auth.oauth.allow_write` and `security.enable_write_tools` are both on.
+- Optional OAuth bearer authentication through `evolution-cms/eopenauthserver`, next to personal access tokens in `pat` mode: calls run as the manager who approved the client. OAuth clients can be granted the same six scopes as tokens (`mcp:read` and `mcp:call` by default), and the **MCP settings** switches (write, destructive and code tools, Extras mutations) apply to both. A 401 advertises the protected resource metadata and every scope; a 403 names the granted scopes plus the missing ones. `auth.require_scopes = false` does not lift the scopes of an OAuth grant.
 - `403 scope_denied` now names the missing scope (`Scope denied: this call requires the [mcp:code] scope.`), so a client can tell which scope its token lacks, e.g. for a snippet save that also needs `mcp:code`.
 - Requires `laravel/mcp` ^1.2.1: every 0.5.x release is covered by security advisories (PKSA-dy2g-9q4m-kp74, PKSA-5q4v-xk3h-245g) that Composer blocks by default. eMCP now issues the `MCP-Session-Id` that laravel/mcp 1.x no longer sends on `initialize`. Clients send it back as before, and the per-client tool catalog is keyed on it.
 - `evo.content.search` with `deleted: true` returned no items: `SiteContent`'s soft-delete scope still added `deleted = 0`. The search now lifts that scope and lists trashed documents.

@@ -20,15 +20,11 @@ final class OAuthBridge
         }
 
         $registry = app(ResourceRegistry::class);
-        $scopes = ['mcp:read' => 'Discover tools and read site data', 'mcp:call' => 'Call tools permitted for your account'];
-        if (config('cms.settings.eMCP.security.enable_write_tools', false)
-            && config('cms.settings.eMCP.auth.oauth.allow_write', false)) {
-            $scopes['mcp:write'] = 'Make changes to site content';
-        }
+        $scopes = TokenService::scopeLabels();
         foreach ($servers->allEnabled() as $server) {
             if ($server['transport'] === 'web' && preg_match('~^[A-Za-z0-9_-]+$~D', $server['handle'])) {
                 $handle = $server['handle'];
-                $registry->register(self::path($handle), 'Evolution CMS MCP · ' . $handle, $scopes, ['mcp:read', 'mcp:call'],
+                $registry->register(self::path($handle), 'Evolution CMS MCP · ' . $handle, $scopes, TokenService::DEFAULT_SCOPES,
                     static fn(int $userId): array => self::mayUse($userId, $handle) ? array_keys($scopes) : []);
             }
         }
@@ -46,7 +42,11 @@ final class OAuthBridge
             return false;
         }
         $userId = (int)$credential->user_id;
-        $scopes = array_values(array_intersect(explode(' ', $credential->scopes), ($registration['allowedScopes'])($userId)));
+        // Unknown names are dropped first: normalizeScopes() throws on them.
+        $granted = array_intersect(explode(' ', $credential->scopes), TokenService::KNOWN_SCOPES);
+        $scopes = array_values(array_intersect(
+            app(TokenService::class)->normalizeScopes($granted), ($registration['allowedScopes'])($userId),
+        ));
         if ($scopes === []) {
             return false;
         }
@@ -59,16 +59,41 @@ final class OAuthBridge
         return true;
     }
 
-    public static function headers(Request $request, ?string $error = null, array $scopes = []): array
+    /** Challenge for a 401: names every scope of the resource. */
+    public static function headers(Request $request, ?string $error = null): array
+    {
+        $resource = self::resource($request);
+
+        return $resource === null ? [] : self::challenge($resource, array_keys($resource[2]['scopes']), $error);
+    }
+
+    /**
+     * Challenge for a 403 to an OAuth client: the granted scopes plus the missing ones, since a
+     * client replaces its grant with what it asks for next. Empty when a missing scope is not
+     * registered (a renamed one), as asking again could not help.
+     *
+     * @param  array<int, string>  $missing
+     */
+    public static function insufficientScope(Request $request, array $missing): array
     {
         $resource = self::resource($request);
         if ($resource === null) {
             return [];
         }
-        [$origin, $path, $registration] = $resource;
+        $registered = array_keys($resource[2]['scopes']);
+        if (array_diff($missing, $registered) !== []) {
+            return [];
+        }
+        $granted = array_intersect((array)$request->attributes->get('emcp.auth.scopes', []), $registered);
+
+        return self::challenge($resource, array_unique([...$granted, ...$missing]), 'insufficient_scope');
+    }
+
+    private static function challenge(array $resource, array $scopes, ?string $error): array
+    {
+        [$origin, $path] = $resource;
         $metadata = $origin . '/.well-known/oauth-protected-resource' . $path;
-        $scope = implode(' ', $scopes === [] ? $registration['defaultScopes'] : $scopes);
-        $challenge = 'Bearer resource_metadata="' . $metadata . '", scope="' . addcslashes($scope, "\"\\") . '"';
+        $challenge = 'Bearer resource_metadata="' . $metadata . '", scope="' . implode(' ', $scopes) . '"';
         if ($error !== null) {
             $challenge .= ', error="' . $error . '"';
         }

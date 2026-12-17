@@ -57,7 +57,8 @@ class TokensPageController
 
         return view('eMCP::manager.tokens', [
             'tokens' => $tokens,
-            'scopes' => TokenService::KNOWN_SCOPES,
+            'scopes' => TokenService::scopeLabels(),
+            'defaultScopes' => TokenService::DEFAULT_SCOPES,
             'expiryChoices' => self::EXPIRY_CHOICES,
             'createUrl' => ManagerUrl::to('emcp/tokens'),
             'revokeBaseUrl' => ManagerUrl::to('emcp/tokens'),
