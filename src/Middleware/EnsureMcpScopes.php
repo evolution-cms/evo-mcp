@@ -52,7 +52,8 @@ class EnsureMcpScopes
         $toolName = JsonRpcPayload::toolName($request);
         $toolScopes = $toolName === null ? [] : $this->scopePolicy->resolveToolScopes($toolName, JsonRpcPayload::toolArguments($request));
         // ExtrasAdmin checks these again; asking for all of them now lets an OAuth client get them in one approval.
-        if (ExtrasAdmin::handles($method)) {
+        // Tokens keep its answer, which lists them all, and its audit log.
+        if ($oauth && ExtrasAdmin::handles($method)) {
             $toolScopes = [...$toolScopes, ...$this->scopePolicy->resolveExtrasScopes(substr($method, strlen('admin/extras/')))];
         }
         $missing = array_values(array_filter(array_unique([$requiredScope, ...$toolScopes]),

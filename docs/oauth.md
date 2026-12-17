@@ -8,7 +8,7 @@ OAuth runs with the signed-in manager's existing eMCP permissions. Personal acce
 
 An OAuth client can be granted the same scopes as a personal access token. `mcp:read` and `mcp:call` are the default.
 
-This needs an eOAuth2Server whose approval page lets the manager tick each permission (it announces `ResourceRegistry::CHOOSES_SCOPES`). An older version grants everything a client asks for on a plain **Allow**, so eMCP offers it `mcp:read` and `mcp:call` only: chats can read and call read-only tools, and write calls are refused until eOAuth2Server is updated.
+This needs an eOAuth2Server whose approval page lets the manager tick each permission (it announces `ResourceRegistry::CHOOSES_SCOPES`). An older version grants everything a client asks for on a plain **Allow**, so eMCP offers it `mcp:read` and `mcp:call` only: chats can read and call read-only tools, and write calls are refused until eOAuth2Server is updated. A grant keeps the scopes it was issued with, so a chat approved on such a version before eMCP offered the defaults only may hold all six: disconnect it under **Connected apps** after updating eOAuth2Server and connect it again.
 
 | Scope | Allows | Switch on the MCP settings page |
 |---|---|---|
