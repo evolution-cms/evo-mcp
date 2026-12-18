@@ -7,6 +7,8 @@ return [
     'permission_manage' => 'Hantera MCP-servrar',
     'permission_dispatch' => 'Kör asynkrona MCP-uppgifter',
     'menu_tokens' => 'MCP-token',
+    'copy' => 'Kopiera',
+    'copied' => 'Kopierat',
     'errors' => [
         'forbidden' => 'Förbjudet',
         'scope_denied' => 'Scope nekad',
@@ -37,7 +39,7 @@ return [
         'disconnected' => ':app har kopplats från.',
         'not_found' => 'Anslutningen hittades inte.',
         'agent_title' => 'ChatGPT, Claude och andra chattar',
-        'agent_hint' => 'Lägg till den här adressen som koppling eller anpassad MCP-server och logga in när du uppmanas. Något token behövs inte.',
+        'agent_hint' => 'Kopiera adressen och lägg till den i chatten som en ny koppling: i Claude under Settings → Connectors → Add custom connector, i ChatGPT under Settings → Apps & Connectors → Create (med utvecklarläget påslaget). Logga in när du uppmanas och kryssa i de behörigheter som chatten behöver. Något token behövs inte.',
         'client_title' => 'Klient-ID för en chatt',
         'client_intro' => 'Vissa chattar (Gemini, Le Chat och andra) ber om ett klient-ID och en hemlighet i stället för att logga in på egen hand.',
         'client_app' => 'App',

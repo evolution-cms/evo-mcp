@@ -7,6 +7,8 @@ return [
     'permission_manage' => '管理 MCP 服务器',
     'permission_dispatch' => '调度异步 MCP 任务',
     'menu_tokens' => 'MCP 令牌',
+    'copy' => '复制',
+    'copied' => '已复制',
     'errors' => [
         'forbidden' => '禁止访问',
         'scope_denied' => '权限范围不足',
@@ -37,7 +39,7 @@ return [
         'disconnected' => '已断开 :app 的连接。',
         'not_found' => '未找到连接。',
         'agent_title' => 'ChatGPT、Claude 和其他聊天',
-        'agent_hint' => '将此地址添加为连接器或自定义 MCP 服务器，并在提示时登录。无需令牌。',
+        'agent_hint' => '复制该地址，并将其作为新连接器添加到聊天中：在 Claude 中进入 Settings → Connectors → Add custom connector，在 ChatGPT 中进入 Settings → Apps & Connectors → Create（需开启开发者模式）。在提示时登录，并勾选聊天所需的权限。无需令牌。',
         'client_title' => '聊天的客户端 ID',
         'client_intro' => '部分聊天（Gemini、Le Chat 等）不会自行登录，而是要求提供客户端 ID 和密钥。',
         'client_app' => '应用',

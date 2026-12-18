@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MCP access tokens</title>
 <style>
-    :root { --bg:#f5f6f8; --card:#fff; --text:#1f2937; --muted:#6b7280; --line:#e5e7eb; --accent:#2563eb; --accent-text:#fff; --ok-bg:#ecfdf5; --ok-text:#065f46; --err-bg:#fef2f2; --err-text:#991b1b; --code-bg:#f3f4f6; --danger:#b91c1c; --link:#1d4ed8; }
-    html.dark { --bg:#1b1f27; --card:#232833; --text:#e5e7eb; --muted:#9ca3af; --line:#374151; --accent:#3b82f6; --ok-bg:#064e3b; --ok-text:#d1fae5; --err-bg:#7f1d1d; --err-text:#fee2e2; --code-bg:#111827; --danger:#f87171; --link:#93c5fd; }
+    :root { --bg:#f5f6f8; --card:#fff; --text:#1f2937; --muted:#6b7280; --line:#e5e7eb; --accent:#2563eb; --accent-text:#fff; --ok-bg:#ecfdf5; --ok-text:#065f46; --err-bg:#fef2f2; --err-text:#991b1b; --code-bg:#f3f4f6; --danger:#b91c1c; --link:oklch(62.5% 0.174 249); }
+    html.dark { --bg:#1b1f27; --card:#232833; --text:#e5e7eb; --muted:#9ca3af; --line:#374151; --accent:#3b82f6; --ok-bg:#064e3b; --ok-text:#d1fae5; --err-bg:#7f1d1d; --err-text:#fee2e2; --code-bg:#111827; --danger:#f87171; --link:oklch(62.5% 0.174 249); }
     * { box-sizing:border-box; }
     a { color:var(--link); }
     body { margin:0; padding:20px; background:var(--bg); color:var(--text); font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
@@ -32,12 +32,22 @@
     th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
     .pill { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:1px 8px; font-size:12px; margin:0 4px 4px 0; }
     .revoked { opacity:.55; }
+    .copyable [data-copy-source] { cursor:copy; }
+    .btn.copy { margin-top:6px; padding:4px 12px; font-weight:500; }
+    .top-links { float:right; display:flex; gap:14px; }
     pre { background:var(--code-bg); border:1px solid var(--line); border-radius:6px; padding:10px; overflow:auto; font-size:12px; }
 </style>
 </head>
 <body>
-@if ($settingsUrl !== '')
-    <a style="float:right" href="{{ $settingsUrl }}">{{ __('eMCP::global.menu_settings') }}</a>
+@if ($settingsUrl !== '' || $accessUrl !== '')
+    <nav class="top-links">
+        @if ($accessUrl !== '')
+            <a href="{{ $accessUrl }}">{{ __('eMCP::global.connections.access_link') }}</a>
+        @endif
+        @if ($settingsUrl !== '')
+            <a href="{{ $settingsUrl }}">{{ __('eMCP::global.menu_settings') }}</a>
+        @endif
+    </nav>
 @endif
 <h1>MCP access tokens</h1>
 <p class="muted">Tokens let an AI agent (Claude Code, Codex, ...) act on this site <strong>as you</strong>, limited to your role, your document groups and the scopes you pick here. Revoke a token the moment you stop using it.</p>
@@ -49,13 +59,21 @@
     <div class="notice ok">
         {{ $message }}
         @if ($plaintext !== '')
-            <span class="token">{{ $plaintext }}</span>
+            <div class="copyable"><span class="token" data-copy-source>{{ $plaintext }}</span> <button type="button" class="btn copy" data-copied="{{ __('eMCP::global.copied') }}">{{ __('eMCP::global.copy') }}</button></div>
         @endif
     </div>
 @endif
 
 @if ($authMode !== 'pat')
     <div class="notice err">The API is currently configured for <code>auth.mode = {{ $authMode }}</code>. Set <code>auth.mode</code> to <code>pat</code> in <code>core/custom/config/cms/settings/eMCP.php</code> for these tokens to be accepted.</div>
+@endif
+
+@if ($oauth)
+<section class="card" style="margin-top:18px">
+    <h2>{{ __('eMCP::global.connections.agent_title') }}</h2>
+    <p class="muted">{{ __('eMCP::global.connections.agent_hint') }}</p>
+    <div class="copyable"><span class="token" data-copy-source>{{ $endpointUrl }}</span> <button type="button" class="btn copy" data-copied="{{ __('eMCP::global.copied') }}">{{ __('eMCP::global.copy') }}</button></div>
+</section>
 @endif
 
 <div class="grid">
@@ -126,18 +144,19 @@
 
         <h2 style="margin-top:22px">Connect an agent</h2>
         <p class="muted">Endpoint: <code>{{ $endpointUrl }}</code></p>
-@if ($oauth)
-        <p><strong>{{ __('eMCP::global.connections.agent_title') }}</strong></p>
-        <p class="muted">{{ __('eMCP::global.connections.agent_hint') }}</p>
-        <span class="token">{{ $endpointUrl }}</span>
-@endif
         <p class="muted" style="margin-top:14px">Claude Code:</p>
-<pre>claude mcp add --transport http --scope user {{ $connectionName }} {{ $endpointUrl }} \
+        <div class="copyable">
+<pre data-copy-source>claude mcp add --transport http --scope user {{ $connectionName }} {{ $endpointUrl }} \
   --header "Authorization: Bearer &lt;token&gt;"</pre>
+            <button type="button" class="btn copy" data-copied="{{ __('eMCP::global.copied') }}">{{ __('eMCP::global.copy') }}</button>
+        </div>
         <p class="muted">Codex (<code>~/.codex/config.toml</code>):</p>
-<pre>[mcp_servers.{{ $connectionName }}]
+        <div class="copyable">
+<pre data-copy-source>[mcp_servers.{{ $connectionName }}]
 url = "{{ $endpointUrl }}"
 bearer_token_env_var = "{{ $tokenEnvVar }}"</pre>
+            <button type="button" class="btn copy" data-copied="{{ __('eMCP::global.copied') }}">{{ __('eMCP::global.copy') }}</button>
+        </div>
     </section>
 </div>
 
@@ -178,8 +197,8 @@ bearer_token_env_var = "{{ $tokenEnvVar }}"</pre>
     <p class="muted">{{ __('eMCP::global.connections.client_intro') }}</p>
     @if ($newClient['id'] !== '')
         <div class="notice ok">
-            {{ __('eMCP::global.connections.client_id') }}: <span class="token">{{ $newClient['id'] }}</span>
-            {{ __('eMCP::global.connections.client_secret') }}: <span class="token">{{ $newClient['secret'] }}</span>
+            {{ __('eMCP::global.connections.client_id') }}: <div class="copyable"><span class="token" data-copy-source>{{ $newClient['id'] }}</span> <button type="button" class="btn copy" data-copied="{{ __('eMCP::global.copied') }}">{{ __('eMCP::global.copy') }}</button></div>
+            {{ __('eMCP::global.connections.client_secret') }}: <div class="copyable"><span class="token" data-copy-source>{{ $newClient['secret'] }}</span> <button type="button" class="btn copy" data-copied="{{ __('eMCP::global.copied') }}">{{ __('eMCP::global.copy') }}</button></div>
         </div>
     @endif
     @if ($manualApps !== [])
@@ -229,5 +248,26 @@ bearer_token_env_var = "{{ $tokenEnvVar }}"</pre>
     @endif
 </section>
 @endif
+<script>
+    document.addEventListener('click', async event => {
+        const box = event.target.closest('.copyable');
+        if (!box || !event.target.closest('button.copy, [data-copy-source]')) {
+            return;
+        }
+        const source = box.querySelector('[data-copy-source]');
+        const button = box.querySelector('button.copy');
+        try {
+            await navigator.clipboard.writeText(source.textContent.trim().replace(/\r\n?/g, '\n'));
+        } catch {
+            // No clipboard access (plain http): select the text for Ctrl+C.
+            getSelection().selectAllChildren(source);
+            return;
+        }
+        const label = button.dataset.label ??= button.textContent;
+        button.textContent = button.dataset.copied;
+        clearTimeout(button.reset);
+        button.reset = setTimeout(() => button.textContent = label, 2000);
+    });
+</script>
 </body>
 </html>

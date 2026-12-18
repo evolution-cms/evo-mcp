@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace EvolutionCMS\eMCP\Services;
 
+use EvolutionCMS\eMCP\Support\LazyText;
+use EvolutionCMS\eMCP\Support\ManagerUrl;
 use EvolutionCMS\eOpenAuthServer\AccessController;
 use EvolutionCMS\eOpenAuthServer\AppCatalog;
 use EvolutionCMS\eOpenAuthServer\CallbackPattern;
@@ -21,6 +23,7 @@ final class OAuthBridge
 {
     public static function register(ServerRegistry $servers): void
     {
+        self::linkPages();
         if (!self::enabled()) {
             return;
         }
@@ -109,6 +112,24 @@ final class OAuthBridge
         }
 
         return ['WWW-Authenticate' => $challenge, 'Access-Control-Expose-Headers' => 'WWW-Authenticate'];
+    }
+
+    /** The "OAuth access" page links back to the MCP pages, for the managers who may open them. */
+    private static function linkPages(): void
+    {
+        if (!class_exists(ResourceRegistry::class) || !app()->bound(ResourceRegistry::class)
+            || !method_exists($registry = app(ResourceRegistry::class), 'addPage')) {
+            return;
+        }
+
+        $mayUseMcp = static fn(): bool => (bool)evo()->hasPermission((string)config('cms.settings.eMCP.acl.permission', 'emcp'), 'mgr');
+        if ((bool)config('cms.settings.eMCP.tokens.self_service', true)) {
+            $registry->addPage(new LazyText(static fn(): string => (string)__('eMCP::global.menu_tokens')),
+                new LazyText(static fn(): string => ManagerUrl::page('tokens')), $mayUseMcp);
+        }
+        $registry->addPage(new LazyText(static fn(): string => (string)__('eMCP::global.menu_settings')),
+            new LazyText(static fn(): string => ManagerUrl::page('settings')),
+            static fn(): bool => $mayUseMcp() && (bool)evo()->hasPermission('settings', 'mgr'));
     }
 
     /** True when OAuth sign-in works and the installed eOAuth2Server has the connection management API. */

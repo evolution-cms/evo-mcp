@@ -7,6 +7,8 @@ return [
     'permission_manage' => 'MCPサーバーの管理',
     'permission_dispatch' => '非同期MCPタスクの実行',
     'menu_tokens' => 'MCPトークン',
+    'copy' => 'コピー',
+    'copied' => 'コピーしました',
     'errors' => [
         'forbidden' => '禁止されています',
         'scope_denied' => 'スコープが拒否されました',
@@ -37,7 +39,7 @@ return [
         'disconnected' => ':app の接続を解除しました。',
         'not_found' => '接続が見つかりません。',
         'agent_title' => 'ChatGPT、Claude などのチャット',
-        'agent_hint' => 'このアドレスをコネクターまたはカスタム MCP サーバーとして追加し、求められたらサインインしてください。トークンは不要です。',
+        'agent_hint' => 'アドレスをコピーし、新しいコネクターとしてチャットに追加してください。Claude では Settings → Connectors → Add custom connector、ChatGPT では Settings → Apps & Connectors → Create（開発者モードをオンにした状態で）から追加します。求められたらサインインし、チャットに必要な権限にチェックを入れてください。トークンは不要です。',
         'client_title' => 'チャット用のクライアント ID',
         'client_intro' => '一部のチャット（Gemini、Le Chat など）は、自分でサインインする代わりにクライアント ID とシークレットを求めます。',
         'client_app' => 'アプリ',

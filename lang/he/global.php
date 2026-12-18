@@ -7,6 +7,8 @@ return [
     'permission_manage' => 'ניהול שרתי MCP',
     'permission_dispatch' => 'הרצת משימות MCP אסינכרוניות',
     'menu_tokens' => 'אסימוני MCP',
+    'copy' => 'העתקה',
+    'copied' => 'הועתק',
     'errors' => [
         'forbidden' => 'אסור',
         'scope_denied' => 'ה-scope נדחה',
@@ -37,7 +39,7 @@ return [
         'disconnected' => 'החיבור של :app נותק.',
         'not_found' => 'החיבור לא נמצא.',
         'agent_title' => 'ChatGPT, Claude וצ׳אטים אחרים',
-        'agent_hint' => 'הוסיפו את הכתובת הזו כמחבר או כשרת MCP מותאם, והיכנסו כשתתבקשו. אין צורך בטוקן.',
+        'agent_hint' => 'העתיקו את הכתובת והוסיפו אותה לצ׳אט כמחבר חדש: ב-Claude דרך Settings → Connectors → Add custom connector, וב-ChatGPT דרך Settings → Apps & Connectors → Create (כשמצב מפתחים מופעל). היכנסו כשתתבקשו וסמנו את ההרשאות שהצ׳אט צריך. אין צורך בטוקן.',
         'client_title' => 'מזהה לקוח לצ׳אט',
         'client_intro' => 'חלק מהצ׳אטים (Gemini, Le Chat ואחרים) מבקשים מזהה לקוח וסוד במקום להיכנס בעצמם.',
         'client_app' => 'אפליקציה',

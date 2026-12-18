@@ -7,6 +7,8 @@ return [
     'permission_manage' => 'Hallitse MCP-palvelimia',
     'permission_dispatch' => 'Suorita asynkronisia MCP-tehtäviä',
     'menu_tokens' => 'MCP-tunnisteet',
+    'copy' => 'Kopioi',
+    'copied' => 'Kopioitu',
     'errors' => [
         'forbidden' => 'Kielletty',
         'scope_denied' => 'Scope evätty',
@@ -37,7 +39,7 @@ return [
         'disconnected' => 'Sovelluksen :app yhteys katkaistu.',
         'not_found' => 'Yhteyttä ei löytynyt.',
         'agent_title' => 'ChatGPT, Claude ja muut chatit',
-        'agent_hint' => 'Lisää tämä osoite liittimeksi tai mukautetuksi MCP-palvelimeksi ja kirjaudu sisään, kun sitä pyydetään. Tokenia ei tarvita.',
+        'agent_hint' => 'Kopioi osoite ja lisää se chattiin uutena liittimenä: Claudessa kohdassa Settings → Connectors → Add custom connector, ChatGPT:ssä kohdassa Settings → Apps & Connectors → Create (kehittäjätila päällä). Kirjaudu sisään, kun sitä pyydetään, ja merkitse oikeudet, joita chat tarvitsee. Tokenia ei tarvita.',
         'client_title' => 'Client ID chatille',
         'client_intro' => 'Jotkin chatit (Gemini, Le Chat ja muut) pyytävät client ID:tä ja salaisuutta sen sijaan, että kirjautuisivat itse.',
         'client_app' => 'Sovellus',

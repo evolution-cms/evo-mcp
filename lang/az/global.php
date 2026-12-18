@@ -7,6 +7,8 @@ return [
     'permission_manage' => 'MCP serverlərini idarə et',
     'permission_dispatch' => 'Asinxron MCP tapşırıqlarını göndər',
     'menu_tokens' => 'MCP tokenləri',
+    'copy' => 'Kopyala',
+    'copied' => 'Kopyalandı',
     'errors' => [
         'forbidden' => 'Qadağandır',
         'scope_denied' => 'Əhatə dairəsi kifayət deyil',
@@ -37,7 +39,7 @@ return [
         'disconnected' => ':app ayrıldı.',
         'not_found' => 'Qoşulma tapılmadı.',
         'agent_title' => 'ChatGPT, Claude və digər çatlar',
-        'agent_hint' => 'Bu ünvanı konnektor və ya fərdi MCP serveri kimi əlavə edin və soruşulduqda daxil olun. Token tələb olunmur.',
+        'agent_hint' => 'Ünvanı kopyalayın və onu çata yeni konnektor kimi əlavə edin: Claude-da Settings → Connectors → Add custom connector, ChatGPT-də Settings → Apps & Connectors → Create (tərtibatçı rejimi aktiv olmalıdır). Soruşulduqda daxil olun və çatın ehtiyac duyduğu səlahiyyətləri qeyd edin. Token tələb olunmur.',
         'client_title' => 'Çat üçün client ID',
         'client_intro' => 'Bəzi çatlar (Gemini, Le Chat və digərləri) özləri daxil olmaq əvəzinə client ID və secret tələb edir.',
         'client_app' => 'Tətbiq',

@@ -7,6 +7,8 @@ return [
     'permission_manage' => 'Manage MCP servers',
     'permission_dispatch' => 'Dispatch async MCP tasks',
     'menu_tokens' => 'MCP tokens',
+    'copy' => 'Copy',
+    'copied' => 'Copied',
     'errors' => [
         'forbidden' => 'Forbidden',
         'scope_denied' => 'Scope denied',
@@ -37,7 +39,7 @@ return [
         'disconnected' => ':app disconnected.',
         'not_found' => 'Connection not found.',
         'agent_title' => 'ChatGPT, Claude and other chats',
-        'agent_hint' => 'Add this address as a connector or custom MCP server and sign in when asked. No token is needed.',
+        'agent_hint' => 'Copy the address and add it to the chat as a new connector: in Claude under Settings → Connectors → Add custom connector, in ChatGPT under Settings → Apps & Connectors → Create (with developer mode on). Sign in when asked and tick the permissions the chat needs. No token is needed.',
         'client_title' => 'Client ID for a chat',
         'client_intro' => 'Some chats (Gemini, Le Chat and others) ask for a client ID and secret instead of signing in on their own.',
         'client_app' => 'App',

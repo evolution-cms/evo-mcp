@@ -7,6 +7,8 @@ return [
     'permission_manage' => 'Správa MCP serverov',
     'permission_dispatch' => 'Asynchrónne spúšťanie MCP úloh',
     'menu_tokens' => 'MCP tokeny',
+    'copy' => 'Kopírovať',
+    'copied' => 'Skopírované',
     'errors' => [
         'forbidden' => 'Zakázané',
         'scope_denied' => 'Nedostatočný scope',
@@ -37,7 +39,7 @@ return [
         'disconnected' => 'Aplikácia :app bola odpojená.',
         'not_found' => 'Pripojenie sa nenašlo.',
         'agent_title' => 'ChatGPT, Claude a ďalšie chaty',
-        'agent_hint' => 'Pridajte túto adresu ako konektor alebo vlastný server MCP a po výzve sa prihláste. Token nie je potrebný.',
+        'agent_hint' => 'Skopírujte adresu a pridajte ju do chatu ako nový konektor: v Claude v Settings → Connectors → Add custom connector, v ChatGPT v Settings → Apps & Connectors → Create (so zapnutým režimom vývojára). Po výzve sa prihláste a začiarknite oprávnenia, ktoré chat potrebuje. Token nie je potrebný.',
         'client_title' => 'Client ID pre chat',
         'client_intro' => 'Niektoré chaty (Gemini, Le Chat a ďalšie) namiesto samostatného prihlásenia žiadajú o client ID a secret.',
         'client_app' => 'Aplikácia',

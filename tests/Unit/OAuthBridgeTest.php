@@ -104,6 +104,26 @@ namespace EvolutionCMS\eOpenAuthServer {
             $this->resources[$path] = compact('name', 'scopes', 'defaultScopes', 'allowedScopes');
         }
 
+        public array $pageList = [];
+
+        public function addPage(string|\Stringable $label, string|\Stringable $url, ?\Closure $visible = null): void
+        {
+            $this->pageList[] = compact('label', 'url', 'visible');
+        }
+
+        /** As the real registry shows them to the current manager. */
+        public function pages(): array
+        {
+            $pages = [];
+            foreach ($this->pageList as $page) {
+                if ($page['visible'] === null || ($page['visible'])()) {
+                    $pages[] = [(string)$page['label'], (string)$page['url']];
+                }
+            }
+
+            return $pages;
+        }
+
         public function find(string $path): ?array
         {
             return $this->resources[$path] ?? null;
@@ -205,7 +225,9 @@ namespace {
     use Illuminate\Http\JsonResponse;
     use Illuminate\Http\Request;
 
-    foreach (['Support/TraceContext', 'Support/ScopeLabel', 'Support/TransportError', 'Support/JsonRpcPayload', 'Services/TokenService', 'Services/ScopePolicy',
+    define('EVO_MANAGER_URL', 'https://site.test/manager/');
+
+    foreach (['Support/TraceContext', 'Support/ScopeLabel', 'Support/LazyText', 'Support/ManagerUrl', 'Support/TransportError', 'Support/JsonRpcPayload', 'Services/TokenService', 'Services/ScopePolicy',
         'Services/SecurityPolicy', 'Services/OAuthBridge', 'Services/ExtrasAdmin', 'Middleware/EnsureApiPat', 'Middleware/EnsureMcpScopes'] as $file) {
         require_once __DIR__ . '/../../src/' . $file . '.php';
     }
@@ -233,7 +255,7 @@ namespace {
         return new class {
             public function hasPermission(string $permission, string $context): bool
             {
-                return $permission === 'emcp' && $GLOBALS['permitted'];
+                return $permission === 'emcp' ? $GLOBALS['permitted'] : ($permission === 'settings' && ($GLOBALS['settingsPermitted'] ?? false));
             }
         };
     }
@@ -300,6 +322,20 @@ namespace {
 
     // Registration: the scopes, defaults and labels of the tokens page, whatever the site switches say.
     OAuthBridge::register(new ServerRegistry());
+
+    // "OAuth access" links back to the MCP pages the manager may open, in the manager's language.
+    $wasPermitted = $permitted;
+    $permitted = true;
+    assertSame([['MCP tokens', 'https://site.test/manager/emcp/tokens']], $registry->pages(), 'Without the settings permission only the tokens page');
+    $settingsPermitted = true;
+    $locale = 'uk';
+    $uk = require __DIR__ . '/../../lang/uk/global.php';
+    assertSame([[$uk['menu_tokens'], 'https://site.test/manager/emcp/tokens'], [$uk['menu_settings'], 'https://site.test/manager/emcp/settings']],
+        $registry->pages(), 'Both pages, labelled when the access page is shown');
+    $locale = 'en';
+    $permitted = false;
+    assertSame([], $registry->pages(), 'No MCP permission, no links');
+    [$settingsPermitted, $permitted] = [false, $wasPermitted];
     assertSame(['/mcp/content'], array_keys($registry->resources), 'Only web servers are OAuth resources');
     $resource = $registry->find('/mcp/content');
     assertSame($all, array_keys($resource['scopes']), 'OAuth offers every known scope');

@@ -81,6 +81,7 @@ class TokensPageController
                 'secret' => $this->pullFlash('client_secret'),
             ] : ['id' => '', 'secret' => ''],
             'settingsUrl' => evo()->hasPermission('settings', 'mgr') ? ManagerUrl::page('settings') : '',
+            'accessUrl' => evo()->hasPermission('settings', 'mgr') && ($path = OAuthBridge::accessPath()) !== null ? ManagerUrl::to($path) : '',
         ]);
     }
 

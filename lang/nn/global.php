@@ -7,6 +7,8 @@ return [
     'permission_manage' => 'Handsam MCP-tenarar',
     'permission_dispatch' => 'Køyr asynkrone MCP-oppgåver',
     'menu_tokens' => 'MCP-token',
+    'copy' => 'Kopier',
+    'copied' => 'Kopiert',
     'errors' => [
         'forbidden' => 'Forbode',
         'scope_denied' => 'Scope avvist',
@@ -37,7 +39,7 @@ return [
         'disconnected' => ':app er fråkopla.',
         'not_found' => 'Fann ikkje tilkoplinga.',
         'agent_title' => 'ChatGPT, Claude og andre chattar',
-        'agent_hint' => 'Legg til denne adressa som kopling eller eigendefinert MCP-tenar, og logg inn når du blir bedd om det. Du treng ikkje noko token.',
+        'agent_hint' => 'Kopier adressa og legg ho til i chatten som ei ny kopling: i Claude under Settings → Connectors → Add custom connector, i ChatGPT under Settings → Apps & Connectors → Create (med utviklarmodus slått på). Logg inn når du blir bedd om det, og kryss av for rettane chatten treng. Du treng ikkje noko token.',
         'client_title' => 'Klient-ID for ein chat',
         'client_intro' => 'Nokre chattar (Gemini, Le Chat og andre) ber om ein klient-ID og ein hemmelegheit i staden for å logge inn på eiga hand.',
         'client_app' => 'App',

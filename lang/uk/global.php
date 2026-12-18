@@ -6,6 +6,8 @@ return [
     'permission_access' => 'Доступ до eMCP',
     'permission_manage' => 'Керування MCP серверами',
     'menu_tokens' => 'MCP токени',
+    'copy' => 'Копіювати',
+    'copied' => 'Скопійовано',
     'permission_dispatch' => 'Асинхронний запуск MCP задач',
     'errors' => [
         'forbidden' => 'Доступ заборонено',
@@ -37,7 +39,7 @@ return [
         'disconnected' => 'Застосунок :app відключено.',
         'not_found' => 'Підключення не знайдено.',
         'agent_title' => 'ChatGPT, Claude та інші чати',
-        'agent_hint' => 'Додайте цю адресу як конектор або власний сервер MCP і увійдіть, коли з’явиться запит. Токен не потрібен.',
+        'agent_hint' => 'Скопіюйте адресу й додайте її до чату як новий конектор: у Claude — Settings → Connectors → Add custom connector, у ChatGPT — Settings → Apps & Connectors → Create (з увімкненим режимом розробника). Увійдіть, коли з’явиться запит, і позначте права, потрібні чату. Токен не потрібен.',
         'client_title' => 'ID клієнта для чату',
         'client_intro' => 'Деякі чати (Gemini, Le Chat та інші) просять ID клієнта і секрет замість того, щоб входити самостійно.',
         'client_app' => 'Застосунок',

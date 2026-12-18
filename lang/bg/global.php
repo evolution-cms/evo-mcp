@@ -7,6 +7,8 @@ return [
     'permission_manage' => 'Управление на MCP сървъри',
     'permission_dispatch' => 'Асинхронно стартиране на MCP задачи',
     'menu_tokens' => 'MCP токени',
+    'copy' => 'Копиране',
+    'copied' => 'Копирано',
     'errors' => [
         'forbidden' => 'Забранено',
         'scope_denied' => 'Недостатъчен scope',
@@ -37,7 +39,7 @@ return [
         'disconnected' => 'Приложението :app е изключено.',
         'not_found' => 'Връзката не е намерена.',
         'agent_title' => 'ChatGPT, Claude и други чатове',
-        'agent_hint' => 'Добавете този адрес като конектор или собствен MCP сървър и влезте, когато бъдете подканени. Не е нужен токен.',
+        'agent_hint' => 'Копирайте адреса и го добавете в чата като нов конектор: в Claude чрез Settings → Connectors → Add custom connector, в ChatGPT чрез Settings → Apps & Connectors → Create (с включен режим за разработчици). Влезте, когато бъдете подканени, и отметнете правата, от които чатът се нуждае. Не е нужен токен.',
         'client_title' => 'Client ID за чат',
         'client_intro' => 'Някои чатове (Gemini, Le Chat и други) искат client ID и тайна вместо да влизат сами.',
         'client_app' => 'Приложение',

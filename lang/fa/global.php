@@ -7,6 +7,8 @@ return [
     'permission_manage' => 'مدیریت سرورهای MCP',
     'permission_dispatch' => 'اجرای ناهمزمان وظایف MCP',
     'menu_tokens' => 'توکن‌های MCP',
+    'copy' => 'کپی',
+    'copied' => 'کپی شد',
     'errors' => [
         'forbidden' => 'ممنوع',
         'scope_denied' => 'محدوده مجاز کافی نیست',
@@ -37,7 +39,7 @@ return [
         'disconnected' => 'اتصال :app قطع شد.',
         'not_found' => 'اتصال پیدا نشد.',
         'agent_title' => 'ChatGPT، Claude و چت‌های دیگر',
-        'agent_hint' => 'این نشانی را به‌عنوان رابط یا سرور MCP سفارشی اضافه کنید و هنگام درخواست وارد شوید. به توکن نیازی نیست.',
+        'agent_hint' => 'نشانی را کپی کنید و آن را به‌عنوان رابط جدید به چت اضافه کنید: در Claude از مسیر Settings → Connectors → Add custom connector و در ChatGPT از مسیر Settings → Apps & Connectors → Create (با حالت توسعه‌دهنده روشن). هنگام درخواست وارد شوید و دسترسی‌هایی را که چت نیاز دارد علامت بزنید. به توکن نیازی نیست.',
         'client_title' => 'شناسه کلاینت برای یک چت',
         'client_intro' => 'برخی چت‌ها (Gemini، Le Chat و دیگران) به‌جای ورود مستقل، شناسه کلاینت و رمز می‌خواهند.',
         'client_app' => 'برنامه',
