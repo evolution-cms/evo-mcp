@@ -68,11 +68,13 @@
     <div class="notice err">The API is currently configured for <code>auth.mode = {{ $authMode }}</code>. Set <code>auth.mode</code> to <code>pat</code> in <code>core/custom/config/cms/settings/eMCP.php</code> for these tokens to be accepted.</div>
 @endif
 
-@if ($oauth)
+@if ($chatAddresses !== [])
 <section class="card" style="margin-top:18px">
     <h2>{{ __('eMCP::global.connections.agent_title') }}</h2>
     <p class="muted">{{ __('eMCP::global.connections.agent_hint') }}</p>
-    <div class="copyable"><span class="token" data-copy-source>{{ $endpointUrl }}</span> <button type="button" class="btn copy" data-copied="{{ __('eMCP::global.copied') }}">{{ __('eMCP::global.copy') }}</button></div>
+    @foreach ($chatAddresses as $address => $name)
+        <div class="copyable"><span class="token" data-copy-source title="{{ $name }}">{{ $address }}</span> <button type="button" class="btn copy" data-copied="{{ __('eMCP::global.copied') }}">{{ __('eMCP::global.copy') }}</button></div>
+    @endforeach
 </section>
 @endif
 

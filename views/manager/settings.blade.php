@@ -41,7 +41,9 @@
 </style>
 </head>
 <body>
-<a class="top-link" href="{{ $tokensUrl }}">{{ __('eMCP::global.menu_tokens') }}</a>
+@if ($tokensUrl !== '')
+    <a class="top-link" href="{{ $tokensUrl }}">{{ __('eMCP::global.menu_tokens') }}</a>
+@endif
 @if ($accessUrl !== '')
     <a class="top-link" style="margin-right:14px" href="{{ $accessUrl }}">{{ __('eMCP::global.connections.access_link') }}</a>
 @endif

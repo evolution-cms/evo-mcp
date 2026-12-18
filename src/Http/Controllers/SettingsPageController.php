@@ -46,7 +46,7 @@ class SettingsPageController
             'fields' => $fields,
             'filePath' => $this->displayPath(SettingsFile::sitePath()),
             'saveUrl' => ManagerUrl::page('settings'),
-            'tokensUrl' => ManagerUrl::page('tokens'),
+            'tokensUrl' => (bool)config('cms.settings.eMCP.tokens.self_service', true) ? ManagerUrl::page('tokens') : '',
             'accessUrl' => ($path = OAuthBridge::accessPath()) !== null ? ManagerUrl::to($path) : '',
             'message' => $this->pullFlash('message'),
             'error' => $this->pullFlash('error'),

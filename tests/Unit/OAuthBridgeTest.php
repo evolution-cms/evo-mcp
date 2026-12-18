@@ -336,6 +336,14 @@ namespace {
     $permitted = false;
     assertSame([], $registry->pages(), 'No MCP permission, no links');
     [$settingsPermitted, $permitted] = [false, $wasPermitted];
+
+    // The address for chats is OAuth's: the issuer's origin and the registered path, not the site URL.
+    $wasPermitted = $permitted;
+    $permitted = true;
+    assertSame(['https://site.example/mcp/content' => 'Evolution CMS MCP · content'], OAuthBridge::chatAddresses(42), 'A chat gets the address OAuth knows');
+    $permitted = false;
+    assertSame([], OAuthBridge::chatAddresses(42), 'No address for a manager who may not use the server');
+    $permitted = $wasPermitted;
     assertSame(['/mcp/content'], array_keys($registry->resources), 'Only web servers are OAuth resources');
     $resource = $registry->find('/mcp/content');
     assertSame($all, array_keys($resource['scopes']), 'OAuth offers every known scope');

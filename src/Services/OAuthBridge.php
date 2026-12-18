@@ -21,9 +21,13 @@ use Illuminate\Http\Request;
 
 final class OAuthBridge
 {
+    /** @var array<string, string> MCP servers registered as OAuth resources, path => handle */
+    private static array $registered = [];
+
     public static function register(ServerRegistry $servers): void
     {
         self::linkPages();
+        self::$registered = [];
         if (!self::enabled()) {
             return;
         }
@@ -37,6 +41,7 @@ final class OAuthBridge
         foreach ($servers->allEnabled() as $server) {
             if ($server['transport'] === 'web' && preg_match('~^[A-Za-z0-9_-]+$~D', $server['handle'])) {
                 $handle = $server['handle'];
+                self::$registered[self::path($handle)] = $handle;
                 $registry->register(self::path($handle), 'Evolution CMS MCP · ' . $handle, $scopes, TokenService::DEFAULT_SCOPES,
                     static fn(int $userId): array => self::mayUse($userId, $handle) ? array_keys($scopes) : []);
             }
@@ -112,6 +117,26 @@ final class OAuthBridge
         }
 
         return ['WWW-Authenticate' => $challenge, 'Access-Control-Expose-Headers' => 'WWW-Authenticate'];
+    }
+
+    /**
+     * The addresses a chat connects to, as OAuth announces them: the issuer's origin and the path of each
+     * registered MCP server the manager may use. The site URL may differ from the issuer (www, http).
+     *
+     * @return array<string, string> address => resource name
+     */
+    public static function chatAddresses(int $userId): array
+    {
+        $origin = self::enabled() ? app(Issuer::class)->origin() : null;
+        $addresses = [];
+        foreach ($origin === null ? [] : self::$registered as $path => $handle) {
+            $resource = app(ResourceRegistry::class)->find($path);
+            if ($resource !== null && self::mayUse($userId, $handle)) {
+                $addresses[$origin . $path] = (string)$resource['name'];
+            }
+        }
+
+        return $addresses;
     }
 
     /** The "OAuth access" page links back to the MCP pages, for the managers who may open them. */

@@ -73,6 +73,7 @@ class TokensPageController
             'error' => $this->pullFlash('error'),
             'darkTheme' => $this->isDarkTheme(),
             'oauth' => $oauth,
+            'chatAddresses' => $oauth ? OAuthBridge::chatAddresses($userId) : [],
             'connections' => $oauth ? OAuthBridge::connections($userId) : [],
             'manualApps' => $oauth ? OAuthBridge::manualApps() : [],
             'manualClients' => $oauth ? OAuthBridge::manualClients($userId) : [],

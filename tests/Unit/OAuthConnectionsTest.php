@@ -262,8 +262,15 @@ namespace {
     $view = (string)file_get_contents(__DIR__ . '/../../views/manager/tokens.blade.php');
     check(true, str_contains($view, "@if (\$oauth)\n<section"), 'The block is hidden without OAuth');
     check(true, str_contains($view, "@if (\$manualClients === null)"), 'A failed client lookup has its own notice');
-    check(true, strpos($view, "{{ __('eMCP::global.connections.agent_title') }}") < strpos($view, 'Create a token'), 'The address for chats comes first');
-    check(4, substr_count($view, '<span class="token" data-copy-source>'), 'The address, a new token, a client ID and its secret are copied with one click');
+    $chats = strpos($view, "{{ __('eMCP::global.connections.agent_title') }}");
+    $create = strpos($view, 'Create a token');
+    check(true, $chats !== false && $create !== false && $chats < $create, 'The address for chats comes first');
+    check(true, str_contains($view, '@foreach ($chatAddresses as $address => $name)'), 'with the addresses OAuth knows');
+    check(4, substr_count($view, '<span class="token" data-copy-source'), 'The address, a new token, a client ID and its secret are copied with one click');
+    check(true, str_contains($view, "navigator.clipboard.writeText(source.textContent.trim().replace(/\\r\\n?/g, '\\n'))") && str_contains($view, 'getSelection().selectAllChildren(source)'),
+        'Copy writes the text, or selects it where the clipboard is not available');
+    $settingsView = (string)file_get_contents(__DIR__ . '/../../views/manager/settings.blade.php');
+    check(true, str_contains($settingsView, "@if (\$tokensUrl !== '')"), 'No link to a tokens page that is switched off');
     check(2, substr_count($view, '<pre data-copy-source>'), 'So are the Claude Code and Codex snippets');
     check(true, str_contains($view, 'href="{{ $accessUrl }}"'), 'The tokens page links to OAuth access');
     $routes = (string)file_get_contents(__DIR__ . '/../../src/Http/mgrRoutes.php');
