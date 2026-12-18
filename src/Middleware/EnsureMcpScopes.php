@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace EvolutionCMS\eMCP\Middleware;
 
 use Closure;
+use EvolutionCMS\eMCP\Services\ExtrasAdmin;
 use EvolutionCMS\eMCP\Services\OAuthBridge;
 use EvolutionCMS\eMCP\Services\ScopePolicy;
 use EvolutionCMS\eMCP\Support\JsonRpcPayload;
@@ -50,6 +51,11 @@ class EnsureMcpScopes
 
         $toolName = JsonRpcPayload::toolName($request);
         $toolScopes = $toolName === null ? [] : $this->scopePolicy->resolveToolScopes($toolName, JsonRpcPayload::toolArguments($request));
+        // ExtrasAdmin checks these again; asking for all of them now lets an OAuth client get them in one approval.
+        // Tokens keep its answer, which lists them all, and its audit log.
+        if ($oauth && ExtrasAdmin::handles($method)) {
+            $toolScopes = [...$toolScopes, ...$this->scopePolicy->resolveExtrasScopes(substr($method, strlen('admin/extras/')))];
+        }
         $missing = array_values(array_filter(array_unique([$requiredScope, ...$toolScopes]),
             fn(string $scope): bool => !$this->scopePolicy->requestHasScope($request, $scope)));
         if ($missing !== []) {

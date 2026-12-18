@@ -89,6 +89,8 @@ namespace EvolutionCMS\eOpenAuthServer {
     // The same checks as the real registry, so a registration it would refuse fails here too.
     final class ResourceRegistry
     {
+        public const CHOOSES_SCOPES = true;
+
         public array $resources = [];
 
         public function register(string $path, string $name, array $scopes, array $defaultScopes, \Closure $allowedScopes): void
@@ -100,6 +102,26 @@ namespace EvolutionCMS\eOpenAuthServer {
                 throw new \LogicException('Default scopes must belong to the OAuth resource');
             }
             $this->resources[$path] = compact('name', 'scopes', 'defaultScopes', 'allowedScopes');
+        }
+
+        public array $pageList = [];
+
+        public function addPage(string|\Stringable $label, string|\Stringable $url, ?\Closure $visible = null): void
+        {
+            $this->pageList[] = compact('label', 'url', 'visible');
+        }
+
+        /** As the real registry shows them to the current manager. */
+        public function pages(): array
+        {
+            $pages = [];
+            foreach ($this->pageList as $page) {
+                if ($page['visible'] === null || ($page['visible'])()) {
+                    $pages[] = [(string)$page['label'], (string)$page['url']];
+                }
+            }
+
+            return $pages;
         }
 
         public function find(string $path): ?array
@@ -203,7 +225,9 @@ namespace {
     use Illuminate\Http\JsonResponse;
     use Illuminate\Http\Request;
 
-    foreach (['Support/TraceContext', 'Support/TransportError', 'Support/JsonRpcPayload', 'Services/TokenService', 'Services/ScopePolicy',
+    define('EVO_MANAGER_URL', 'https://site.test/manager/');
+
+    foreach (['Support/TraceContext', 'Support/ScopeLabel', 'Support/LazyText', 'Support/ManagerUrl', 'Support/TransportError', 'Support/JsonRpcPayload', 'Services/TokenService', 'Services/ScopePolicy',
         'Services/SecurityPolicy', 'Services/OAuthBridge', 'Services/ExtrasAdmin', 'Middleware/EnsureApiPat', 'Middleware/EnsureMcpScopes'] as $file) {
         require_once __DIR__ . '/../../src/' . $file . '.php';
     }
@@ -218,7 +242,7 @@ namespace {
 
     function __(string $key): string
     {
-        $value = require __DIR__ . '/../../lang/en/global.php';
+        $value = require __DIR__ . '/../../lang/' . ($GLOBALS['locale'] ?? 'en') . '/global.php';
         foreach (explode('.', substr($key, strlen('eMCP::global.'))) as $part) {
             $value = $value[$part] ?? $key;
         }
@@ -231,7 +255,7 @@ namespace {
         return new class {
             public function hasPermission(string $permission, string $context): bool
             {
-                return $permission === 'emcp' && $GLOBALS['permitted'];
+                return $permission === 'emcp' ? $GLOBALS['permitted'] : ($permission === 'settings' && ($GLOBALS['settingsPermitted'] ?? false));
             }
         };
     }
@@ -298,14 +322,41 @@ namespace {
 
     // Registration: the scopes, defaults and labels of the tokens page, whatever the site switches say.
     OAuthBridge::register(new ServerRegistry());
+
+    // "OAuth access" links back to the MCP pages the manager may open, in the manager's language.
+    $wasPermitted = $permitted;
+    $permitted = true;
+    assertSame([['MCP tokens', 'https://site.test/manager/emcp/tokens']], $registry->pages(), 'Without the settings permission only the tokens page');
+    $settingsPermitted = true;
+    $locale = 'uk';
+    $uk = require __DIR__ . '/../../lang/uk/global.php';
+    assertSame([[$uk['menu_tokens'], 'https://site.test/manager/emcp/tokens'], [$uk['menu_settings'], 'https://site.test/manager/emcp/settings']],
+        $registry->pages(), 'Both pages, labelled when the access page is shown');
+    $locale = 'en';
+    $permitted = false;
+    assertSame([], $registry->pages(), 'No MCP permission, no links');
+    [$settingsPermitted, $permitted] = [false, $wasPermitted];
+
+    // The address for chats is OAuth's: the issuer's origin and the registered path, not the site URL.
+    $wasPermitted = $permitted;
+    $permitted = true;
+    assertSame(['https://site.example/mcp/content' => 'Evolution CMS MCP · content'], OAuthBridge::chatAddresses(42), 'A chat gets the address OAuth knows');
+    $permitted = false;
+    assertSame([], OAuthBridge::chatAddresses(42), 'No address for a manager who may not use the server');
+    $permitted = $wasPermitted;
     assertSame(['/mcp/content'], array_keys($registry->resources), 'Only web servers are OAuth resources');
     $resource = $registry->find('/mcp/content');
     assertSame($all, array_keys($resource['scopes']), 'OAuth offers every known scope');
     assertSame(['mcp:read', 'mcp:call'], $resource['defaultScopes'], 'Only read and call are preselected');
-    assertSame(TokenService::scopeLabels(), $resource['scopes'], 'OAuth and the tokens page share the labels');
+    assertSame(TokenService::scopeLabels(), array_map('strval', $resource['scopes']), 'OAuth and the tokens page share the labels');
     foreach ($resource['scopes'] as $scope => $label) {
-        assertSame(false, $label === '' || str_contains($label, '::'), "Scope {$scope} must have an English label");
+        assertSame(false, (string)$label === '' || str_contains((string)$label, '::'), "Scope {$scope} must have an English label");
     }
+    // eOAuth2Server switches to the manager's language after the providers have booted.
+    $locale = 'uk';
+    $ukrainian = (require __DIR__ . '/../../lang/uk/global.php')['scopes']['read'];
+    assertSame($ukrainian, (string)$resource['scopes']['mcp:read'], 'A label is translated when the approval page prints it');
+    $locale = 'en';
     assertSame($all, $resource['allowedScopes'](42), 'A permitted manager may grant every scope');
     assertSame([], $resource['allowedScopes'](7), 'An unknown user may grant nothing');
     $view = (string)file_get_contents(__DIR__ . '/../../views/manager/tokens.blade.php');
@@ -326,6 +377,11 @@ namespace {
     assertSame(['mcp:read'], grantedScopes(), 'Unknown scopes and the wildcard grant nothing');
     assertSame(401, call('tools/list', 'retired:scope *')->status, 'A grant without known scopes is refused');
     assertSame(401, call('tools/list', '')->status, 'An empty grant is refused');
+    assertSame(200, call('tools/list', 'mcp:read', path: '/mcp/content/')->status, 'A trailing slash names the same resource');
+    $response = call('tools/list', '', token: '', path: '/mcp/content/');
+    assertSame(401, $response->status, 'A trailing slash without a token is a 401');
+    assertSame(true, str_contains((string)$response->headers->get('WWW-Authenticate'), 'resource_metadata="https://site.example/.well-known/oauth-protected-resource/mcp/content"'), 'The challenge names the canonical address');
+    assertSame(401, call('tools/list', 'mcp:read', path: '/mcp/content//')->status, 'Two slashes are another path');
     assertSame(401, call('tools/list', 'mcp:read', path: '/mcp/content/dispatch')->status, 'A token is valid for its resource only');
 
     // The manager behind the grant is checked on every request.
@@ -351,6 +407,11 @@ namespace {
     $response = call('admin/extras/uninstall', 'mcp:admin mcp:write');
     assertSame('scope_denied', $response->body['error']['code'], 'Uninstall needs the destructive scope');
     assertSame(['mcp:admin', 'mcp:write', 'mcp:read', 'mcp:call', 'mcp:destructive'], challengeScopes($response), 'An Extras 403 names granted and missing scopes');
+    $response = call('admin/extras/uninstall', 'mcp:read');
+    $asked = challengeScopes($response);
+    assertSame(['mcp:read', 'mcp:admin', 'mcp:write', 'mcp:destructive'], $asked, 'The first Extras 403 names every scope the operation needs');
+    assertSame('extras_mutations_disabled', call('admin/extras/uninstall', implode(' ', $asked))->body['error']['code'] ?? null,
+        'Granting what the first 403 asked for passes every scope check');
 
     // Site switches bind a full OAuth grant too, and more scopes would not help, so there is no challenge.
     $full = implode(' ', $all);
@@ -370,6 +431,31 @@ namespace {
     assertSame(403, $response->status, 'A renamed scope cannot be granted over OAuth');
     assertSame(null, challengeScopes($response), 'A renamed scope is not advertised');
     unset($config['cms.settings.eMCP.auth.write_scope']);
+
+    // An eOAuth2Server whose approval page grants whatever is requested is offered the defaults only.
+    $legacy = new class {
+        public array $resources = [];
+
+        public function register(string $path, string $name, array $scopes, array $defaultScopes, \Closure $allowedScopes): void
+        {
+            $this->resources[$path] = compact('name', 'scopes', 'defaultScopes', 'allowedScopes');
+        }
+
+        public function find(string $path): ?array
+        {
+            return $this->resources[$path] ?? null;
+        }
+    };
+    $services[ResourceRegistry::class] = $legacy;
+    OAuthBridge::register(new ServerRegistry());
+    assertSame(['mcp:read', 'mcp:call'], array_keys($legacy->find('/mcp/content')['scopes']), 'Without the permission choice only the defaults are offered');
+    assertSame(['mcp:read', 'mcp:call'], $legacy->find('/mcp/content')['allowedScopes'](42), 'Without the permission choice only the defaults can be granted');
+    assertSame(['mcp:read', 'mcp:call'], challengeScopes(call('tools/list', '', token: '')), 'The 401 asks for the defaults only');
+    assertSame(200, call('tools/list', $full)->status, 'A grant from an older approval still lists tools');
+    assertSame(['mcp:call', 'mcp:read'], grantedScopes(), 'A grant from an older approval keeps the defaults only');
+    $response = call('tools/call', $full, ['name' => 'evo.write.content.update']);
+    assertSame([403, null], [$response->status, challengeScopes($response)], 'A write call is refused without asking for a scope that cannot be granted');
+    $services[ResourceRegistry::class] = $registry;
 
     // Turned off, or without eOpenAuthServer: no OAuth, no challenge.
     $config['cms.settings.eMCP.auth.oauth.enabled'] = false;

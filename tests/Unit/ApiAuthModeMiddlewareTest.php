@@ -244,6 +244,7 @@ namespace {
     require_once __DIR__ . '/../../src/Support/JsonRpcPayload.php';
     require_once __DIR__ . '/../../src/Services/ScopePolicy.php';
     require_once __DIR__ . '/../../src/Services/OAuthBridge.php';
+    require_once __DIR__ . '/../../src/Services/ExtrasAdmin.php';
     require_once __DIR__ . '/../../src/Middleware/EnsureApiJwt.php';
     require_once __DIR__ . '/../../src/Middleware/EnsureMcpScopes.php';
 
@@ -343,6 +344,12 @@ namespace {
         str_contains((string)($toolDeniedPayload['error']['message'] ?? ''), '[mcp:write]'),
         'Scope denial must name the missing tool scope'
     );
+
+    // Extras keeps its own answer for tokens: the middleware only checks mcp:admin, ExtrasAdmin lists the rest.
+    $extrasRequest = new Request('{"jsonrpc":"2.0","method":"admin/extras/uninstall","params":{}}', ['server' => 'content']);
+    $extrasRequest->attributes->set('sapi.jwt.payload', ['sub' => '123']);
+    $extrasRequest->attributes->set('sapi.jwt.scopes', ['mcp:admin']);
+    assertTrue($scopeMiddleware->handle($extrasRequest, $next)->getStatusCode() === 209, 'A token with mcp:admin reaches ExtrasAdmin');
 
     echo "API auth mode middleware checks passed.\n";
 }
