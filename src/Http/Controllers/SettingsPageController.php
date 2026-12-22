@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace EvolutionCMS\eMCP\Http\Controllers;
 
 use EvolutionCMS\eMCP\Http\Controllers\Concerns\ManagerPage;
+use EvolutionCMS\eMCP\Services\OAuthBridge;
 use EvolutionCMS\eMCP\Support\ManagerUrl;
 use EvolutionCMS\eMCP\Support\SettingsCatalog;
 use EvolutionCMS\eMCP\Support\SettingsFile;
@@ -44,8 +45,9 @@ class SettingsPageController
         return view('eMCP::manager.settings', [
             'fields' => $fields,
             'filePath' => $this->displayPath(SettingsFile::sitePath()),
-            'saveUrl' => ManagerUrl::to('emcp/settings'),
-            'tokensUrl' => ManagerUrl::to('emcp/tokens'),
+            'saveUrl' => ManagerUrl::page('settings'),
+            'tokensUrl' => (bool)config('cms.settings.eMCP.tokens.self_service', true) ? ManagerUrl::page('tokens') : '',
+            'accessUrl' => ($path = OAuthBridge::accessPath()) !== null ? ManagerUrl::to($path) : '',
             'message' => $this->pullFlash('message'),
             'error' => $this->pullFlash('error'),
             'darkTheme' => $this->isDarkTheme(),
@@ -102,6 +104,6 @@ class SettingsPageController
     {
         $this->flash($flashKey, $flashValue);
 
-        return redirect()->to(ManagerUrl::to('emcp/settings'));
+        return redirect()->to(ManagerUrl::page('settings'));
     }
 }

@@ -6,6 +6,7 @@ namespace EvolutionCMS\eMCP\Services;
 
 use Carbon\CarbonInterface;
 use EvolutionCMS\eMCP\Models\EmcpToken;
+use EvolutionCMS\eMCP\Support\ScopeLabel;
 use EvolutionCMS\Models\User;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -30,9 +31,17 @@ final class TokenService
      */
     public static function scopeLabels(): array
     {
+        return array_map('strval', self::deferredScopeLabels());
+    }
+
+    /**
+     * @return array<string, ScopeLabel> every known scope => its label, translated when printed
+     */
+    public static function deferredScopeLabels(): array
+    {
         $labels = [];
         foreach (self::KNOWN_SCOPES as $scope) {
-            $labels[$scope] = (string)__('eMCP::global.scopes.' . substr($scope, strlen('mcp:')));
+            $labels[$scope] = new ScopeLabel($scope);
         }
 
         return $labels;

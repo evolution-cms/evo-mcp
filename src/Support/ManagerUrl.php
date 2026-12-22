@@ -15,6 +15,16 @@ final class ManagerUrl
     }
 
     /**
+     * Absolute URL of an eMCP manager page (e.g. `tokens`), under the configured `route.manager_prefix`.
+     */
+    public static function page(string $path): string
+    {
+        $prefix = trim((string)config('cms.settings.eMCP.route.manager_prefix', 'emcp'), '/');
+
+        return self::to(($prefix === '' ? '' : $prefix . '/') . ltrim(trim($path), '/'));
+    }
+
+    /**
      * Absolute URL of a path under the site root (e.g. `mcp/content`).
      */
     public static function siteUrl(string $path): string
