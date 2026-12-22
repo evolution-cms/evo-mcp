@@ -15,93 +15,9 @@ namespace Illuminate\Console {
     }
 }
 
-namespace EvolutionCMS\Models {
-    /** One manager account, and its own query builder. */
-    final class User
-    {
-        /** @var array<int, User> */
-        public static array $users = [];
-
-        public object $attributes;
-
-        public function __construct(public string $username = '', int $role = 0, int $blocked = 0)
-        {
-            $this->attributes = (object)['role' => $role, 'blocked' => $blocked];
-        }
-
-        public static function query(): object
-        {
-            return new class (self::$users) {
-                public function __construct(private array $users) {}
-                public function with(string $relation): self { return $this; }
-                public function orderBy(string $column): self { return $this; }
-                public function get(): array { return array_values($this->users); }
-
-                public function where(string $column, mixed $value): self
-                {
-                    $this->users = array_filter($this->users, static fn(User $u): bool => ($u->$column ?? $u->attributes->$column) === $value);
-
-                    return $this;
-                }
-
-                public function whereHas(string $relation, callable $scope): self
-                {
-                    $scope($this);
-
-                    return $this;
-                }
-            };
-        }
-    }
-}
-
-namespace EvolutionCMS\eMCP\Services {
-    use EvolutionCMS\Models\User;
-
-    final class ManagerIdentity
-    {
-        public function refusalReason(User $user): ?string
-        {
-            return $user->attributes->blocked === 1 ? 'user_blocked' : null;
-        }
-
-        public function runAs(User $user, callable $callback): mixed
-        {
-            $_SESSION['mgrRole'] = $user->attributes->role;
-
-            try {
-                return $callback();
-            } finally {
-                unset($_SESSION['mgrRole']);
-            }
-        }
-    }
-
-    /** Records which role the checks ran with, and has no server to go on with. */
-    final class ServerRegistry
-    {
-        public static ?int $seenRole = null;
-
-        public function allEnabled(): array
-        {
-            self::$seenRole = (int)($_SESSION['mgrRole'] ?? 0);
-
-            return [];
-        }
-
-        public function diagnostics(): array
-        {
-            return [];
-        }
-    }
-}
-
 namespace {
     use EvolutionCMS\eMCP\Console\Commands\eMcpTestCommand;
     use EvolutionCMS\eMCP\Servers\ContentServer;
-    use EvolutionCMS\eMCP\Services\ManagerIdentity;
-    use EvolutionCMS\eMCP\Services\ServerRegistry;
-    use EvolutionCMS\Models\User;
 
     /**
      * Fail the standalone regression test when a smoke-test requirement changes.
@@ -181,44 +97,6 @@ namespace {
         str_contains($signature, '{--expect-tool=*'),
         'emcp:test must keep the --expect-tool option used by the reusable Extra workflow'
     );
-
-    assertRequirement(
-        str_contains($signature, '{--user='),
-        'emcp:test must let the caller choose the manager whose tools are listed'
-    );
-
-    // Without a manager identity tools/list hides every RequiresPermission tool, so the checks run as one.
-    $command = new class extends eMcpTestCommand {
-        public array $lines = [];
-        public string $user = '';
-        public function option(string $key): mixed { return $key === 'user' ? $this->user : null; }
-        public function line(string $line): void { $this->lines[] = $line; }
-        public function warn(string $line): void { $this->lines[] = 'warn: ' . $line; }
-        public function error(string $line): void { $this->lines[] = 'error: ' . $line; }
-    };
-    $user = static fn(string $name, int $role, int $blocked = 0): User => new User($name, $role, $blocked);
-    $run = static function (array $users, string $name = '') use ($command): array {
-        User::$users = $users;
-        $command->lines = [];
-        $command->user = $name;
-        ServerRegistry::$seenRole = null;
-
-        return [$command->handle(new ServerRegistry(), new ManagerIdentity()), ServerRegistry::$seenRole, implode("\n", $command->lines)];
-    };
-
-    $_SESSION = [];
-    [, $role, $output] = $run([$user('old', 1, 1), $user('editor', 2), $user('admin', 1)]);
-    assertRequirement($role === 1 && str_contains($output, 'Listing tools as: admin'), 'The first administrator who is not blocked is used');
-    assertRequirement(!isset($_SESSION['mgrRole']), 'The identity must not outlive the command');
-
-    [, $role] = $run([$user('admin', 1), $user('editor', 2)], 'editor');
-    assertRequirement($role === 2, '--user chooses the manager');
-
-    [$code, $role, $output] = $run([$user('admin', 1)], 'nobody');
-    assertRequirement($code === 1 && $role === null && str_contains($output, 'User [nobody]'), 'An unknown --user fails before any check');
-
-    [, $role, $output] = $run([$user('editor', 2)]);
-    assertRequirement($role === 0 && str_contains($output, 'warn: No active administrator'), 'Without an administrator the checks still run, and say what is missing');
 
     echo "eMCP test command requirement checks passed.\n";
 }

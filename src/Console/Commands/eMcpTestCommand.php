@@ -34,6 +34,9 @@ class eMcpTestCommand extends Command
     /** Guards against a server that never stops returning nextCursor. */
     private const MAX_TOOL_PAGES = 100;
 
+    /** The manager the checks run as, for the audit log. */
+    private ?int $actorUserId = null;
+
     /**
      * Execute initialize and tools/list against the selected server handle.
      *
@@ -45,11 +48,24 @@ class eMcpTestCommand extends Command
     {
         $this->line('Running eMCP Gate A smoke checks...');
 
-        $username = trim((string)$this->option('user'));
-        $user = $this->actingUser($identity, $username);
+        $username = null;
+        if ($this->input->hasParameterOption('--user')) {
+            $username = trim((string)$this->option('user'));
+            if ($username === '') {
+                $this->error('--user needs a manager username.');
+                return self::FAILURE;
+            }
+        }
+
+        try {
+            $user = $this->actingUser($identity, $username);
+        } catch (\Throwable $e) {
+            $this->warn('The managers cannot be read: ' . $e->getMessage());
+            $user = null;
+        }
 
         if ($user === null) {
-            if ($username !== '') {
+            if ($username !== null) {
                 $this->error("User [{$username}] not found or not an active manager.");
                 return self::FAILURE;
             }
@@ -60,17 +76,37 @@ class eMcpTestCommand extends Command
 
         $this->line("Listing tools as: {$user->username}");
 
-        return $identity->runAs($user, fn(): int => $this->runChecks($registry));
+        return $identity->runAs($user, function () use ($registry, $user, $username): int {
+            // The API refuses a manager without this permission before any tool is listed.
+            $permission = (string)config('cms.settings.eMCP.acl.permission', 'emcp');
+            if (!evo()->hasPermission($permission, 'mgr')) {
+                $message = "User [{$user->username}] may not use MCP: the [{$permission}] permission is missing.";
+                if ($username !== null) {
+                    $this->error($message);
+                    return self::FAILURE;
+                }
+                $this->warn($message);
+            }
+
+            $this->actorUserId = (int)$user->getKey();
+
+            return $this->runChecks($registry);
+        });
     }
 
-    private function actingUser(ManagerIdentity $identity, string $username): ?User
+    /**
+     * The named manager, or the first administrator, who may act now; null when there is none.
+     */
+    private function actingUser(ManagerIdentity $identity, ?string $username): ?User
     {
         $query = User::query()->with('attributes');
-        $query = $username !== ''
-            ? $query->where('username', $username)
-            : $query->whereHas('attributes', static fn($attributes) => $attributes->where('role', 1))->orderBy('id');
+        if ($username !== null) {
+            $query->where('username', $username);
+        } else {
+            $query->whereHas('attributes', static fn($attributes) => $attributes->where('role', 1));
+        }
 
-        foreach ($query->get() as $user) {
+        foreach ($query->lazyById(50) as $user) {
             if ($identity->refusalReason($user) === null) {
                 return $user;
             }
@@ -356,6 +392,8 @@ class eMcpTestCommand extends Command
         if ($sessionId !== '') {
             $request->headers->set('MCP-Session-Id', $sessionId);
         }
+        $request->attributes->set('emcp.actor_user_id', $this->actorUserId);
+        $request->attributes->set('emcp.context', 'cli');
 
         try {
             /** @var McpManagerController $controller */

@@ -106,7 +106,7 @@ class McpManagerController
                 return $this->finalizeResponse($request, $response, $server, $auditMethod, $startedAt);
             }
 
-            [$response, $mcpServer] = $this->runServer($request, $serverClass);
+            [$response, $mcpServer] = $this->runServer($request, $serverClass, $server);
         } catch (\Throwable $e) {
             $this->logInternalError($request, $server, $auditMethod, $e);
 
@@ -180,13 +180,15 @@ class McpManagerController
     }
 
     /** @return array{Response, Server} */
-    private function runServer(Request $request, string $serverClass): array
+    private function runServer(Request $request, string $serverClass, string $handle): array
     {
         // laravel/mcp 1.x is stateless: no session ID, every request stands alone.
         $transport = new HttpTransport($request);
 
         $server = app()->make($serverClass, ['transport' => $transport]);
         $server->start();
+        // After start(): boot() may add tools.
+        $this->securityPolicy->restrictServer($server, $handle);
         $response = $transport->run();
 
         // laravel/mcp 0.x issued this on initialize; clients send it back, and eMCP keys the per-client
