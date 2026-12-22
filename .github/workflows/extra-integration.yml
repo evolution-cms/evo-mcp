@@ -173,6 +173,8 @@ jobs:
             if grep -q "'$switch' => false" "$settings"; then exit 1; fi
           done
           grep -q "'enable_write_tools' => true" "$settings"
+          # artisan caches the whole configuration; without this the old switches stay in effect.
+          rm -f storage/cache/env.php
 
       - name: Verify eMCP and Extra installation
         working-directory: evo/core
