@@ -30,6 +30,8 @@ toolset is package-owned and the registry will reject that external server.
 canonical eMCP `ContentServer`, it also verifies the required Evolution toolset.
 Add `--expect-tool=<name>` (repeatable) to fail when a tool an Extra contributes
 is missing; [EXTRA_CI.md](../EXTRA_CI.md) wires this into a reusable workflow.
+Tools are listed as the first active administrator, so those that declare
+`RequiresPermission` are included; `--user=<username>` lists them as another manager.
 Use `php artisan emcp:list-servers` to see both accepted servers and concrete
 reasons why configured entries were rejected.
 

@@ -8,7 +8,9 @@ use EvolutionCMS\eMCP\Support\ToolContract;
 
 use EvolutionCMS\eMCP\Http\Controllers\McpManagerController;
 use EvolutionCMS\eMCP\Servers\ContentServer;
+use EvolutionCMS\eMCP\Services\ManagerIdentity;
 use EvolutionCMS\eMCP\Services\ServerRegistry;
+use EvolutionCMS\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
@@ -24,7 +26,8 @@ class eMcpTestCommand extends Command
 {
     protected $signature = 'emcp:test
         {--server= : Test a specific server handle}
-        {--expect-tool=* : Tool name that must be listed by tools/list (repeatable)}';
+        {--expect-tool=* : Tool name that must be listed by tools/list (repeatable)}
+        {--user= : Manager username to list tools as (default: the first active administrator)}';
 
     protected $description = 'Run Gate A smoke checks for initialize/tools:list contract.';
 
@@ -35,11 +38,49 @@ class eMcpTestCommand extends Command
      * Execute initialize and tools/list against the selected server handle.
      *
      * Registry rejection reasons are rendered when configuration prevents the
-     * requested server from being tested.
+     * requested server from being tested. The checks run as a manager: without one,
+     * tools/list leaves out every tool that declares RequiresPermission.
      */
-    public function handle(ServerRegistry $registry): int
+    public function handle(ServerRegistry $registry, ManagerIdentity $identity): int
     {
         $this->line('Running eMCP Gate A smoke checks...');
+
+        $username = trim((string)$this->option('user'));
+        $user = $this->actingUser($identity, $username);
+
+        if ($user === null) {
+            if ($username !== '') {
+                $this->error("User [{$username}] not found or not an active manager.");
+                return self::FAILURE;
+            }
+
+            $this->warn('No active administrator found: tools that require a permission are not listed.');
+            return $this->runChecks($registry);
+        }
+
+        $this->line("Listing tools as: {$user->username}");
+
+        return $identity->runAs($user, fn(): int => $this->runChecks($registry));
+    }
+
+    private function actingUser(ManagerIdentity $identity, string $username): ?User
+    {
+        $query = User::query()->with('attributes');
+        $query = $username !== ''
+            ? $query->where('username', $username)
+            : $query->whereHas('attributes', static fn($attributes) => $attributes->where('role', 1))->orderBy('id');
+
+        foreach ($query->get() as $user) {
+            if ($identity->refusalReason($user) === null) {
+                return $user;
+            }
+        }
+
+        return null;
+    }
+
+    private function runChecks(ServerRegistry $registry): int
+    {
 
         $servers = $registry->allEnabled();
         if ($servers === []) {
