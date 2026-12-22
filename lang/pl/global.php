@@ -39,7 +39,7 @@ return [
         'disconnected' => 'Rozłączono aplikację :app.',
         'not_found' => 'Nie znaleziono połączenia.',
         'agent_title' => 'ChatGPT, Claude i inne czaty',
-        'agent_hint' => 'Skopiuj adres i dodaj go do czatu jako nowy konektor: w Claude w Settings → Connectors → Add custom connector, w ChatGPT w Settings → Apps & Connectors → Create (przy włączonym trybie dewelopera). Zaloguj się, gdy pojawi się prośba, i zaznacz uprawnienia, których potrzebuje czat. Token nie jest potrzebny.',
+        'agent_hint' => 'Skopiuj adres i dodaj go do czatu jako nowy konektor: w Claude w Customize → Connectors → Add → Add custom connector, w ChatGPT w Plugins → + → Add custom MCP server, z uwierzytelnianiem OAuth (OpenAI podaje to dla planów Business, Enterprise i Edu). Zaloguj się, gdy pojawi się prośba, i zaznacz uprawnienia, których potrzebuje czat. Token nie jest potrzebny.',
         'client_title' => 'Client ID dla czatu',
         'client_intro' => 'Niektóre czaty (Gemini, Le Chat i inne) zamiast logować się samodzielnie, proszą o client ID i sekret.',
         'client_app' => 'Aplikacja',
@@ -67,6 +67,7 @@ return [
     'settings' => [
         'title' => 'Ustawienia MCP',
         'intro' => 'Te przełączniki dotyczą całej witryny i są zapisywane w :path. Pozostałe opcje (scopes, limity, listy dozwolonych) edytuje się bezpośrednio w tym pliku.',
+        'scopes_note' => 'Wyłączenie przełącznika natychmiast blokuje te wywołania, ale tokeny i połączone aplikacje zachowują przyznane przez Ciebie scopes: zaczną znowu działać, gdy tylko przełącznik zostanie włączony. Aby odebrać scope, unieważnij token lub rozłącz aplikację na stronie „Tokeny MCP”.',
         'save' => 'Zapisz ustawienia',
         'saved' => 'Ustawienia zapisane.',
         'error_write' => 'Nie udało się zapisać :path. Sprawdź, czy serwer WWW może zapisywać do tego pliku.',

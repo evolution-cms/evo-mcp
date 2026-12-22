@@ -39,7 +39,7 @@ return [
         'disconnected' => '已断开 :app 的连接。',
         'not_found' => '未找到连接。',
         'agent_title' => 'ChatGPT、Claude 和其他聊天',
-        'agent_hint' => '复制该地址，并将其作为新连接器添加到聊天中：在 Claude 中进入 Settings → Connectors → Add custom connector，在 ChatGPT 中进入 Settings → Apps & Connectors → Create（需开启开发者模式）。在提示时登录，并勾选聊天所需的权限。无需令牌。',
+        'agent_hint' => '复制该地址，并将其作为新连接器添加到聊天中：在 Claude 中进入 Customize → Connectors → Add → Add custom connector，在 ChatGPT 中进入 Plugins → + → Add custom MCP server，身份验证选择 OAuth（OpenAI 说明此功能适用于 Business、Enterprise 和 Edu 方案）。在提示时登录，并勾选聊天所需的权限。无需令牌。',
         'client_title' => '聊天的客户端 ID',
         'client_intro' => '部分聊天（Gemini、Le Chat 等）不会自行登录，而是要求提供客户端 ID 和密钥。',
         'client_app' => '应用',
@@ -67,6 +67,7 @@ return [
     'settings' => [
         'title' => 'MCP 设置',
         'intro' => '这些开关作用于整个站点，并保存在 :path 中。其他选项（scopes、限制、允许列表）请直接在该文件中编辑。',
+        'scopes_note' => '关闭开关会立即阻止这些调用，但令牌和已连接的应用会保留您授予的 scopes：开关重新打开后，它们会立即恢复可用。要收回某个 scope，请在“MCP 令牌”页面撤销令牌或断开应用的连接。',
         'save' => '保存设置',
         'saved' => '设置已保存。',
         'error_write' => '无法保存 :path。请检查 Web 服务器是否有权限写入该文件。',

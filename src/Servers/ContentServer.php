@@ -42,8 +42,8 @@ class ContentServer extends Server
         ModelGetTool::class,
         ElementsListTool::class,
         ElementsGetTool::class,
-        // evo.write.* tools are listed but refused unless security.enable_write_tools is on
-        // and the token carries the write scope; each one re-checks the user's manager permissions.
+        // evo.write.* tools are hidden and refused unless security.enable_write_tools is on,
+        // and refused unless the token carries the write scope; each one re-checks the user's manager permissions.
         ContentUpdateTool::class,
         ContentCreateTool::class,
         ContentPublishTool::class,
@@ -63,7 +63,7 @@ class ContentServer extends Server
             }
         }
 
-        // Leave out what this user may not call (deny_tools, disabled destructive tools, missing
+        // Leave out what this user may not call (deny_tools, tools switched off for the site, missing
         // RequiresPermission). This also covers the local transport, which has no HTTP policy layer.
         $policy = app(SecurityPolicy::class);
         $this->tools = array_values(array_filter(

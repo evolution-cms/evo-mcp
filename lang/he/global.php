@@ -39,7 +39,7 @@ return [
         'disconnected' => 'החיבור של :app נותק.',
         'not_found' => 'החיבור לא נמצא.',
         'agent_title' => 'ChatGPT, Claude וצ׳אטים אחרים',
-        'agent_hint' => 'העתיקו את הכתובת והוסיפו אותה לצ׳אט כמחבר חדש: ב-Claude דרך Settings → Connectors → Add custom connector, וב-ChatGPT דרך Settings → Apps & Connectors → Create (כשמצב מפתחים מופעל). היכנסו כשתתבקשו וסמנו את ההרשאות שהצ׳אט צריך. אין צורך בטוקן.',
+        'agent_hint' => 'העתיקו את הכתובת והוסיפו אותה לצ׳אט כמחבר חדש: ב-Claude דרך Customize → Connectors → Add → Add custom connector, וב-ChatGPT דרך Plugins → + → Add custom MCP server, עם OAuth כשיטת האימות (OpenAI מציינת זאת עבור התוכניות Business, Enterprise ו-Edu). היכנסו כשתתבקשו וסמנו את ההרשאות שהצ׳אט צריך. אין צורך בטוקן.',
         'client_title' => 'מזהה לקוח לצ׳אט',
         'client_intro' => 'חלק מהצ׳אטים (Gemini, Le Chat ואחרים) מבקשים מזהה לקוח וסוד במקום להיכנס בעצמם.',
         'client_app' => 'אפליקציה',
@@ -67,6 +67,7 @@ return [
     'settings' => [
         'title' => 'הגדרות MCP',
         'intro' => 'מתגים אלה חלים על כל האתר ונשמרים ב-:path. אפשרויות אחרות (scopes, מגבלות, רשימות מותרות) נערכות ישירות בקובץ זה.',
+        'scopes_note' => 'כיבוי מתג חוסם את הקריאות האלה מיד, אבל הטוקנים והאפליקציות המחוברות שומרים על ה-scopes שהענקתם: הם יחזרו לפעול ברגע שהמתג יופעל שוב. כדי לשלול scope, בטלו את הטוקן או נתקו את האפליקציה בעמוד ״אסימוני MCP״.',
         'save' => 'שמירת הגדרות',
         'saved' => 'ההגדרות נשמרו.',
         'error_write' => 'לא ניתן לשמור את :path. ודאו ששרת האינטרנט יכול לכתוב לקובץ.',

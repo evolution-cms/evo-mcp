@@ -39,7 +39,7 @@ return [
         'disconnected' => ':app disconnessa.',
         'not_found' => 'Connessione non trovata.',
         'agent_title' => 'ChatGPT, Claude e altre chat',
-        'agent_hint' => 'Copiare l’indirizzo e aggiungerlo alla chat come nuovo connettore: in Claude da Settings → Connectors → Add custom connector, in ChatGPT da Settings → Apps & Connectors → Create (con la modalità sviluppatore attiva). Accedere quando richiesto e selezionare i permessi necessari alla chat. Non serve alcun token.',
+        'agent_hint' => 'Copiare l’indirizzo e aggiungerlo alla chat come nuovo connettore: in Claude da Customize → Connectors → Add → Add custom connector, in ChatGPT da Plugins → + → Add custom MCP server, con OAuth come autenticazione (OpenAI lo indica per i piani Business, Enterprise ed Edu). Accedere quando richiesto e selezionare i permessi necessari alla chat. Non serve alcun token.',
         'client_title' => 'ID client per una chat',
         'client_intro' => 'Alcune chat (Gemini, Le Chat e altre) richiedono un ID client e un secret invece di gestire l’accesso da sole.',
         'client_app' => 'App',
@@ -67,6 +67,7 @@ return [
     'settings' => [
         'title' => 'Impostazioni MCP',
         'intro' => 'Questi interruttori valgono per tutto il sito e vengono salvati in :path. Le altre opzioni (scope, limiti, liste consentite) si modificano direttamente in quel file.',
+        'scopes_note' => 'Disattivare un interruttore blocca subito queste chiamate, ma i token e le app connesse mantengono gli scope concessi: tornano a funzionare non appena l’interruttore viene riattivato. Per togliere uno scope, revocare il token o disconnettere l’app nella pagina «Token MCP».',
         'save' => 'Salva impostazioni',
         'saved' => 'Impostazioni salvate.',
         'error_write' => 'Impossibile salvare :path. Verificare che il server web possa scrivere nel file.',

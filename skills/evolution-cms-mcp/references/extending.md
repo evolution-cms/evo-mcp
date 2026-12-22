@@ -68,7 +68,7 @@ All in `EvolutionCMS\eMCP\Contracts`:
 
 | Marker | Effect |
 |---|---|
-| `WritesSite` | Needs `enable_write_tools` + `mcp:write`; still listed when disabled |
+| `WritesSite` | Needs `enable_write_tools` + `mcp:write`; hidden while disabled |
 | `DestructiveSite` | Also `enable_destructive_tools` + `mcp:destructive`; hidden while disabled; audited. `reversible(): bool` for soft deletes |
 | `ExecutesCode` | Also `enable_code_tools` + `mcp:code` + `save_snippet`/`save_plugin`/`save_module`; hidden while disabled |
 | `RequiresPermission` | `permission(): string|array` checked before the call; hidden from users without it |

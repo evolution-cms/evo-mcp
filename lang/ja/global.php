@@ -39,7 +39,7 @@ return [
         'disconnected' => ':app の接続を解除しました。',
         'not_found' => '接続が見つかりません。',
         'agent_title' => 'ChatGPT、Claude などのチャット',
-        'agent_hint' => 'アドレスをコピーし、新しいコネクターとしてチャットに追加してください。Claude では Settings → Connectors → Add custom connector、ChatGPT では Settings → Apps & Connectors → Create（開発者モードをオンにした状態で）から追加します。求められたらサインインし、チャットに必要な権限にチェックを入れてください。トークンは不要です。',
+        'agent_hint' => 'アドレスをコピーし、新しいコネクターとしてチャットに追加してください。Claude では Customize → Connectors → Add → Add custom connector、ChatGPT では Plugins → + → Add custom MCP server（認証は OAuth。OpenAI の案内では Business、Enterprise、Edu プランが対象）から追加します。求められたらサインインし、チャットに必要な権限にチェックを入れてください。トークンは不要です。',
         'client_title' => 'チャット用のクライアント ID',
         'client_intro' => '一部のチャット（Gemini、Le Chat など）は、自分でサインインする代わりにクライアント ID とシークレットを求めます。',
         'client_app' => 'アプリ',
@@ -67,6 +67,7 @@ return [
     'settings' => [
         'title' => 'MCP 設定',
         'intro' => 'これらのスイッチはサイト全体に適用され、:path に保存されます。その他のオプション（スコープ、制限、許可リスト）はこのファイルで直接編集します。',
+        'scopes_note' => 'スイッチをオフにすると該当する呼び出しはすぐにブロックされますが、トークンと接続済みのアプリには付与したスコープが残り、スイッチをオンに戻すとすぐにまた使えるようになります。スコープを取り消すには、「MCPトークン」ページでトークンを取り消すか、アプリの接続を解除してください。',
         'save' => '設定を保存',
         'saved' => '設定を保存しました。',
         'error_write' => ':path を保存できませんでした。Web サーバーがこのファイルに書き込めるか確認してください。',

@@ -70,6 +70,15 @@ namespace {
         'Required tools must not repeat'
     );
 
+    $readOnlyCore = $method->invoke($command, ContentServer::class, ['shop.orders.set_status'], false);
+    assertRequirement(
+        in_array('evo.write.cache.clear', $coreRequirements, true)
+            && preg_grep('/^evo\.write\./', $readOnlyCore) === []
+            && in_array('evo.content.search', $readOnlyCore, true)
+            && in_array('shop.orders.set_status', $readOnlyCore, true),
+        'evo.write.* must be required only while write tools are on; named tools always are'
+    );
+
     // tools/list pages: every named tool is kept, the cursor ends the loop when absent or empty.
     $names = (new ReflectionMethod($command, 'toolNamesFromPage'))->invoke(null, [
         ['name' => 'amount.mounts'], ['name' => ' '], 'junk', ['title' => 'no name'], ['name' => 'evo.model.get'],
