@@ -28,7 +28,7 @@
     ]
   },
   "suggest": {
-    "evolution-cms/eopenauthserver": "OAuth sign-in for ChatGPT and other remote MCP clients"
+    "evolution-cms/eoauth2server": "OAuth sign-in for ChatGPT and other remote MCP clients"
   },
   "scripts": {
     "validate:composer": "composer validate",
