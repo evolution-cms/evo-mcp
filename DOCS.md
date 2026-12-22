@@ -326,6 +326,13 @@ Markers and contracts (all optional, in `EvolutionCMS\eMCP\Contracts`):
 | `RequiresPermission` | `public static function permission(): string\|array` returns an Evo permission, or a list where any one is enough. Checked for the token owner before the tool runs (`403 permission_denied`), on every transport; the tool is hidden from `tools/list` for users without it. Role 1 always passes. No manager identity (`auth.mode = none`, CLI, an async worker) means no access. |
 | `HasDefinitionRevision` | `public function definitionRevision(): string` returns a value that changes with the tool's definition, so connected clients are notified (10.4). |
 
+The markers mean the same on a server of your own (a class in `mcp.servers`), over HTTP and stdio.
+List its marked tools in `$tools`: one added in the constructor or `boot()` is hidden and refused by
+the switches and permissions too, but its scope is not checked. A write, destructive or code tool
+inside a `ToolSearch` group is listed directly, because calls made through the group carry no scope
+check of their own. The local `mcp:start` transport has no manager, so tools with
+`RequiresPermission` or `ExecutesCode` are not served there.
+
 `tools/list` also gets `readOnlyHint` / `destructiveHint` annotations from these markers (hints a
 tool sets itself are kept). They are hints for the client, not protection:
 - `DestructiveSite`, `ExecutesCode`: `destructiveHint: true`.

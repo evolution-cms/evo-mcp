@@ -50,6 +50,9 @@ final class ToolRegistry
      */
     private ?array $index = null;
 
+    /** @var array<string, class-string> tools seen on a running server, for the policy layer only */
+    private array $served = [];
+
     /** @var array<class-string, string> class => reason */
     private array $rejected = [];
 
@@ -222,7 +225,17 @@ final class ToolRegistry
      */
     public function classFor(string $toolName): ?string
     {
-        return $this->index()['names'][$toolName] ?? null;
+        return $this->served[$toolName] ?? $this->index()['names'][$toolName] ?? null;
+    }
+
+    /**
+     * Let the policy layer see a tool a server built at runtime, which no config or class tells.
+     *
+     * @param  class-string  $class
+     */
+    public function noteServed(string $toolName, string $class): void
+    {
+        $this->served[$toolName] = $class;
     }
 
     /**
@@ -276,7 +289,8 @@ final class ToolRegistry
             return $this->index;
         }
 
-        $names = [];
+        // Tools of other packages' own servers: known to the policy layer, not contributed anywhere.
+        $names = $this->declaredTools();
         $tools = [];
         $configured = $this->configuredTools();
         $handles = array_unique(array_merge(array_keys($this->tools), array_keys($configured)));
@@ -327,6 +341,36 @@ final class ToolRegistry
         }
 
         return $name;
+    }
+
+    /**
+     * Tools listed in `$tools` of the enabled servers of other packages, ToolSearch groups included.
+     *
+     * @return array<string, class-string>
+     */
+    private function declaredTools(): array
+    {
+        $declared = [];
+        foreach ((array)config('mcp.servers', []) as $server) {
+            $class = is_array($server) && !empty($server['enabled']) ? ltrim((string)($server['class'] ?? ''), '\\') : '';
+            if ($class === '' || str_starts_with($class, 'EvolutionCMS\\eMCP\\') || !class_exists($class)) {
+                continue;
+            }
+
+            $tools = (array)((new ReflectionClass($class))->getDefaultProperties()['tools'] ?? []);
+            array_walk_recursive($tools, static function (mixed $tool) use (&$declared): void {
+                if (!is_string($tool) || !class_exists($tool) || !is_subclass_of($tool, Tool::class)) {
+                    return;
+                }
+                $name = self::resolveName($tool);
+                // ServerRegistry refuses a second server with the same name: the first one is served.
+                if ($name !== null && !str_starts_with($name, 'evo.')) {
+                    $declared[$name] ??= $tool;
+                }
+            });
+        }
+
+        return $declared;
     }
 
     /**

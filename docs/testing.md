@@ -93,6 +93,9 @@ EMCP_DISPATCH_CHECK=1 \
 composer run test:integration:runtime
 ```
 
+Add `EMCP_EXPECT_WRITE_TOOLS=1` if the site has write tools on; without it the check
+fails when `tools/list` contains `evo.write.*`.
+
 CI release note:
 - `.github/workflows/ci.yml` runs `demo-runtime-proof`, `runtime-integration`, and `migration-matrix` (`sqlite/mysql/pgsql`) on `release/*` pushes.
 - Configure branch protection to make these jobs required for RC/release merges.

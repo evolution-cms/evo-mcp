@@ -459,10 +459,15 @@ foreach ($targets as $target) {
     }
 
     $actual = toolNames($tools);
-    // Write tools are listed only while the site has them on: all of them or none.
-    $expected = preg_grep('/^evo\.write\./', $actual) === []
-        ? preg_grep('/^evo\.write\./', $canonicalTools, PREG_GREP_INVERT)
-        : $canonicalTools;
+    // Write tools are listed only while the site has them on (off by default).
+    $writeTools = preg_grep('/^evo\.write\./', $canonicalTools);
+    $writesOn = getenv('EMCP_EXPECT_WRITE_TOOLS') === '1';
+    $expected = $writesOn ? $canonicalTools : array_diff($canonicalTools, $writeTools);
+    $unexpected = $writesOn ? [] : array_intersect($writeTools, $actual);
+    if ($unexpected !== []) {
+        fail("{$label} tools/list has write tools: " . implode(', ', $unexpected)
+            . '. Set EMCP_EXPECT_WRITE_TOOLS=1 if the site has them on.');
+    }
     $missing = array_values(array_diff($expected, $actual));
     if ($missing !== []) {
         fail("{$label} tools/list missing canonical tools: " . implode(', ', $missing));

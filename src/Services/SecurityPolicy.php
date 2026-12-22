@@ -6,6 +6,8 @@ namespace EvolutionCMS\eMCP\Services;
 
 use EvolutionCMS\eMCP\Support\BackendCode;
 use Illuminate\Support\Str;
+use Laravel\Mcp\Server;
+use Laravel\Mcp\Server\Tool;
 
 final class SecurityPolicy
 {
@@ -74,6 +76,64 @@ final class SecurityPolicy
             || $this->isDestructiveToolDenied($toolName)
             || (($this->registry()?->isCodeTool($toolName) ?? false) && $this->isCodeWriteDenied($toolName))
             || !$this->isToolPermitted($toolName);
+    }
+
+    /**
+     * Take the tools this user may not call out of a server, whoever wrote it: a tool that is not
+     * there can be neither listed nor called, over HTTP or stdio.
+     */
+    public function restrictServer(Server $server, string $serverHandle): void
+    {
+        $restrict = fn(array $tools): array => $this->visibleTools($serverHandle, $tools);
+
+        // Laravel MCP has no public access to the list.
+        (function () use ($restrict): void {
+            $this->tools = $restrict($this->tools);
+        })->call($server);
+    }
+
+    /**
+     * @param  array<int|string, mixed>  $tools  Tool objects, class names and ToolSearch groups
+     * @return array<int|string, mixed>
+     */
+    private function visibleTools(string $serverHandle, array $tools): array
+    {
+        $visible = [];
+        $groups = [];
+        foreach ($tools as $key => $tool) {
+            if (!is_array($tool)) {
+                if (!$this->isToolHidden($serverHandle, $this->servedName($tool))) {
+                    $visible[] = $tool;
+                }
+                continue;
+            }
+
+            foreach ($this->visibleTools($serverHandle, $tool) as $grouped) {
+                // The group's own tool runs its members without a tools/call of their own, so the
+                // scopes of these would not be checked: they are listed directly instead.
+                $name = $this->servedName($grouped);
+                if ($this->isWriteTool($name) || ($this->registry()?->isDestructiveTool($name) ?? false) || $this->writesCode($name)) {
+                    $visible[] = $grouped;
+                } else {
+                    $groups[$key][] = $grouped;
+                }
+            }
+        }
+
+        return $visible + $groups;
+    }
+
+    private function servedName(mixed $tool): string
+    {
+        $class = $tool instanceof Tool ? $tool::class : (string)$tool;
+        if (!is_subclass_of($class, Tool::class)) {
+            return '';
+        }
+
+        $name = $tool instanceof Tool ? $tool->name() : (ToolRegistry::resolveName($class) ?? app($class)->name());
+        $this->registry()?->noteServed($name, $class);
+
+        return $name;
     }
 
     private function matchesDenyList(string $serverHandle, string $toolName): bool
