@@ -39,7 +39,7 @@ return [
         'disconnected' => ':app er afbrudt.',
         'not_found' => 'Forbindelsen blev ikke fundet.',
         'agent_title' => 'ChatGPT, Claude og andre chats',
-        'agent_hint' => 'Kopiér adressen, og tilføj den til chatten som en ny connector: i Claude under Settings → Connectors → Add custom connector, i ChatGPT under Settings → Apps & Connectors → Create (med udviklertilstand slået til). Log ind, når du bliver bedt om det, og markér de rettigheder, chatten har brug for. Der skal ikke bruges noget token.',
+        'agent_hint' => 'Kopiér adressen, og tilføj den til chatten som en ny connector: i Claude under Customize → Connectors → Add → Add custom connector, i ChatGPT under Plugins → + → Add custom MCP server, med OAuth som godkendelse (OpenAI angiver dette for abonnementerne Business, Enterprise og Edu). Log ind, når du bliver bedt om det, og markér de rettigheder, chatten har brug for. Der skal ikke bruges noget token.',
         'client_title' => 'Klient-ID til en chat',
         'client_intro' => 'Nogle chats (Gemini, Le Chat og andre) beder om et klient-ID og en hemmelighed i stedet for at logge ind på egen hånd.',
         'client_app' => 'App',
@@ -67,6 +67,7 @@ return [
     'settings' => [
         'title' => 'MCP-indstillinger',
         'intro' => 'Disse kontakter gælder for hele sitet og gemmes i :path. Øvrige indstillinger (scopes, grænser, tilladelseslister) redigeres direkte i filen.',
+        'scopes_note' => 'Når du slår en kontakt fra, blokeres disse kald med det samme, men tokens og tilsluttede apps beholder de scopes, du har givet: de virker igen, så snart kontakten er slået til. Hvis du vil fjerne et scope, skal du tilbagekalde tokenet eller afbryde appen på siden »MCP-tokens«.',
         'save' => 'Gem indstillinger',
         'saved' => 'Indstillingerne er gemt.',
         'error_write' => 'Kunne ikke gemme :path. Kontrollér, at webserveren kan skrive til filen.',

@@ -39,7 +39,7 @@ return [
         'disconnected' => 'Aplikácia :app bola odpojená.',
         'not_found' => 'Pripojenie sa nenašlo.',
         'agent_title' => 'ChatGPT, Claude a ďalšie chaty',
-        'agent_hint' => 'Skopírujte adresu a pridajte ju do chatu ako nový konektor: v Claude v Settings → Connectors → Add custom connector, v ChatGPT v Settings → Apps & Connectors → Create (so zapnutým režimom vývojára). Po výzve sa prihláste a začiarknite oprávnenia, ktoré chat potrebuje. Token nie je potrebný.',
+        'agent_hint' => 'Skopírujte adresu a pridajte ju do chatu ako nový konektor: v Claude v Customize → Connectors → Add → Add custom connector, v ChatGPT v Plugins → + → Add custom MCP server, s overovaním OAuth (OpenAI to uvádza pre plány Business, Enterprise a Edu). Po výzve sa prihláste a začiarknite oprávnenia, ktoré chat potrebuje. Token nie je potrebný.',
         'client_title' => 'Client ID pre chat',
         'client_intro' => 'Niektoré chaty (Gemini, Le Chat a ďalšie) namiesto samostatného prihlásenia žiadajú o client ID a secret.',
         'client_app' => 'Aplikácia',
@@ -67,6 +67,7 @@ return [
     'settings' => [
         'title' => 'Nastavenia MCP',
         'intro' => 'Tieto prepínače platia pre celý web a ukladajú sa do :path. Ostatné voľby (scopes, limity, zoznamy povolených) sa upravujú priamo v tomto súbore.',
+        'scopes_note' => 'Vypnutie prepínača tieto volania okamžite zablokuje, ale tokeny a pripojené aplikácie si ponechajú scopes, ktoré ste im udelili: znova fungujú, len čo prepínač opäť zapnete. Ak chcete scope odobrať, zneplatnite token alebo odpojte aplikáciu na stránke „MCP tokeny“.',
         'save' => 'Uložiť nastavenia',
         'saved' => 'Nastavenia uložené.',
         'error_write' => 'Súbor :path sa nepodarilo uložiť. Skontrolujte, či doň webový server môže zapisovať.',

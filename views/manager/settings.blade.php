@@ -49,6 +49,7 @@
 @endif
 <h1>{{ __('eMCP::global.settings.title') }}</h1>
 <p class="muted">{!! str_replace(':path', '<code>' . e($filePath) . '</code>', e(__('eMCP::global.settings.intro'))) !!}</p>
+<p class="muted">{{ __('eMCP::global.settings.scopes_note') }}</p>
 
 @if ($error !== '')
     <div class="notice err">{{ $error }}</div>

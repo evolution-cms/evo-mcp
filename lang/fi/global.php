@@ -39,7 +39,7 @@ return [
         'disconnected' => 'Sovelluksen :app yhteys katkaistu.',
         'not_found' => 'Yhteyttä ei löytynyt.',
         'agent_title' => 'ChatGPT, Claude ja muut chatit',
-        'agent_hint' => 'Kopioi osoite ja lisää se chattiin uutena liittimenä: Claudessa kohdassa Settings → Connectors → Add custom connector, ChatGPT:ssä kohdassa Settings → Apps & Connectors → Create (kehittäjätila päällä). Kirjaudu sisään, kun sitä pyydetään, ja merkitse oikeudet, joita chat tarvitsee. Tokenia ei tarvita.',
+        'agent_hint' => 'Kopioi osoite ja lisää se chattiin uutena liittimenä: Claudessa kohdassa Customize → Connectors → Add → Add custom connector, ChatGPT:ssä kohdassa Plugins → + → Add custom MCP server, todennustapana OAuth (OpenAI ilmoittaa tämän Business-, Enterprise- ja Edu-tilauksille). Kirjaudu sisään, kun sitä pyydetään, ja merkitse oikeudet, joita chat tarvitsee. Tokenia ei tarvita.',
         'client_title' => 'Client ID chatille',
         'client_intro' => 'Jotkin chatit (Gemini, Le Chat ja muut) pyytävät client ID:tä ja salaisuutta sen sijaan, että kirjautuisivat itse.',
         'client_app' => 'Sovellus',
@@ -67,6 +67,7 @@ return [
     'settings' => [
         'title' => 'MCP-asetukset',
         'intro' => 'Nämä kytkimet koskevat koko sivustoa ja tallennetaan tiedostoon :path. Muita asetuksia (scopet, rajat, sallittujen listat) muokataan suoraan tiedostossa.',
+        'scopes_note' => 'Kytkimen poistaminen käytöstä estää nämä kutsut heti, mutta tokenit ja yhdistetyt sovellukset säilyttävät myöntämäsi scopet: ne toimivat taas heti, kun kytkin on jälleen päällä. Jos haluat poistaa scopen, mitätöi token tai katkaise sovelluksen yhteys sivulla ”MCP-tunnisteet”.',
         'save' => 'Tallenna asetukset',
         'saved' => 'Asetukset tallennettu.',
         'error_write' => 'Tiedostoa :path ei voitu tallentaa. Tarkista, että verkkopalvelin voi kirjoittaa siihen.',

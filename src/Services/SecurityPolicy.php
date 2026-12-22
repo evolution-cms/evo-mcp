@@ -59,8 +59,8 @@ final class SecurityPolicy
 
     /**
      * Whether `tools/list` should leave the tool out for the current user: it is on a deny list,
-     * it is a disabled destructive or code tool, or the user lacks the permission it requires.
-     * Disabled evo.write.* / WritesSite tools stay listed (and are refused on call), as before.
+     * the site switched its kind (write, destructive, code) off, or the user lacks the permission
+     * it requires. Scopes do not hide a tool: a 403 lets an OAuth client ask for the missing one.
      */
     public function isToolHidden(string $serverHandle, string $toolName): bool
     {
@@ -70,6 +70,7 @@ final class SecurityPolicy
         }
 
         return $this->matchesDenyList($serverHandle, $toolName)
+            || $this->isWriteToolDenied($toolName)
             || $this->isDestructiveToolDenied($toolName)
             || (($this->registry()?->isCodeTool($toolName) ?? false) && $this->isCodeWriteDenied($toolName))
             || !$this->isToolPermitted($toolName);

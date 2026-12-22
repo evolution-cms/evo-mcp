@@ -171,7 +171,11 @@ class eMcpTestCommand extends Command
         sort($toolNames);
         $this->line('tools/list returned ' . count($toolNames) . ' tools: ' . implode(', ', $toolNames));
 
-        $requiredTools = $this->requiredToolsForServer($serverClass, (array)$this->option('expect-tool'));
+        $requiredTools = $this->requiredToolsForServer(
+            $serverClass,
+            (array)$this->option('expect-tool'),
+            (bool)config('cms.settings.eMCP.security.enable_write_tools', false)
+        );
 
         $missingTools = array_values(array_diff($requiredTools, $toolNames));
         if ($missingTools !== []) {
@@ -223,14 +227,15 @@ class eMcpTestCommand extends Command
      *
      * Third-party servers intentionally receive no built-in requirements so
      * emcp:test remains a protocol smoke test for arbitrary extensions; an
-     * Extra names its own tools through --expect-tool.
+     * Extra names its own tools through --expect-tool. The evo.write.* tools are
+     * required only while write tools are on: tools/list leaves them out otherwise.
      *
      * @param  array<int, mixed>  $expected
      * @return array<int, string>
      *
      * @since 1.1.0
      */
-    private function requiredToolsForServer(string $serverClass, array $expected = []): array
+    private function requiredToolsForServer(string $serverClass, array $expected = [], bool $writeTools = true): array
     {
         $extra = [];
         foreach ($expected as $name) {
@@ -254,12 +259,13 @@ class eMcpTestCommand extends Command
             'evo.model.get',
             'evo.elements.list',
             'evo.elements.get',
+        ], $writeTools ? [
             'evo.write.content.update',
             'evo.write.content.create',
             'evo.write.content.publish',
             'evo.write.elements.save',
             'evo.write.cache.clear',
-        ], $extra)));
+        ] : [], $extra)));
     }
 
     /**

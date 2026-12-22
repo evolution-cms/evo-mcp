@@ -388,12 +388,21 @@ namespace {
 
     assertTrue($policy->isToolDenied('content', 'shop.orders.delete'), 'destructive tools are denied by default');
     assertTrue($policy->isToolHidden('content', 'shop.orders.delete'), 'disabled destructive tools are hidden');
+    assertTrue($policy->isToolHidden('content', 'evo.write.cache.clear'), 'evo.write.* is hidden while write tools are off');
+    assertTrue(!$policy->isToolHidden('content', 'evo.content.get'), 'read tools stay listed');
     $config['cms.settings.eMCP.security.enable_write_tools'] = true;
     assertTrue($policy->isToolDenied('content', 'shop.orders.delete'), 'enabling write tools does not enable destructive ones');
     $config['cms.settings.eMCP.security.enable_destructive_tools'] = true;
     assertTrue(!$policy->isToolDenied('content', 'shop.orders.delete'), 'destructive tools pass when enabled');
     $config['cms.settings.eMCP.security.enable_write_tools'] = false;
     assertTrue($policy->isToolDenied('content', 'shop.orders.delete'), 'destructive tools stay behind the write switch');
+    $_SESSION['mgrRole'] = 1;
+    $evo->loggedIn = true;
+    assertTrue($policy->isToolHidden('content', 'shop.orders.delete'), 'and are hidden with it, even from an admin');
+    assertTrue($policy->isToolHidden('content', 'shop.orders.set_status'), 'WritesSite tools are hidden while write tools are off');
+    $config['cms.settings.eMCP.security.enable_write_tools'] = true;
+    assertTrue(!$policy->isToolHidden('content', 'shop.orders.set_status'), 'and come back when they are on');
+    $evo->loggedIn = false;
     $config['cms.settings.eMCP.security.enable_write_tools'] = true;
 
     $_SESSION = [];
@@ -421,7 +430,7 @@ namespace {
     $config['cms.settings.eMCP.security.deny_tools'] = ['shop.orders.*'];
     assertTrue($policy->isToolHidden('content', 'shop.orders.list'), 'deny_tools also hides from tools/list');
     assertTrue($policy->isToolDenied('content', 'shop.orders.list'), 'deny_tools denies the call');
-    assertTrue(!$policy->isToolHidden('content', 'evo.write.cache.clear'), 'disabled-or-not, evo.write.* stays listed');
+    assertTrue(!$policy->isToolHidden('content', 'evo.write.cache.clear'), 'an enabled write tool is listed');
     $config['cms.settings.eMCP.security.deny_tools'] = [];
 
     // --- ScopePolicy: write and destructive scopes for contributed tools --------------------------
@@ -471,6 +480,7 @@ namespace {
     assertTrue(!$policy->isToolDenied('content', 'evo.write.elements.save', $snippet), 'code writes pass when enabled');
     $config['cms.settings.eMCP.security.enable_write_tools'] = false;
     assertTrue($policy->isToolDenied('content', 'evo.write.elements.save', $snippet), 'code writes stay behind the write switch');
+    assertTrue($policy->isToolHidden('content', 'evo.write.elements.save'), 'and elements.save is hidden with it');
     $config['cms.settings.eMCP.security.enable_write_tools'] = true;
 
     $_SESSION = [];

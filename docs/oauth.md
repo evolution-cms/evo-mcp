@@ -19,7 +19,8 @@ This needs an eOAuth2Server whose approval page lets the manager tick each permi
 | `mcp:code` | Save code that runs on the server | Allow writing backend code |
 | `mcp:admin` | Use administrative methods, such as `admin/extras/*` | Allow installing Extras over the API (install and uninstall only) |
 
-- The switches are in **Tools → MCP settings**. They are off by default, apply to the whole site, and cover OAuth clients and tokens alike. There is no separate switch for OAuth writes. A granted scope does nothing while its switch is off.
+- The switches are in **Tools → MCP settings**. They are off by default, apply to the whole site, and cover OAuth clients and tokens alike. There is no separate switch for OAuth writes. A granted scope does nothing while its switch is off, and `tools/list` leaves out the tools behind it.
+- Switches do not change grants. A chat approved with `mcp:write` can write again, without a new approval, as soon as **Allow write tools** is turned back on. To take a scope away from one chat, disconnect it under **Connected apps** and connect it again with fewer permissions; approving it again without disconnecting leaves the old connection in place.
 - Destructive tools, code and Extras changes also need **Allow write tools**. Installing an Extra needs `mcp:admin` and `mcp:write`; uninstalling one also needs `mcp:destructive` and **Allow destructive tools**.
 - `mcp:write` includes `mcp:call` and `mcp:read`. `mcp:destructive` and `mcp:code` include `mcp:write`. `mcp:call` includes `mcp:read`.
 - The scopes of an OAuth grant are always checked, even when `auth.require_scopes` is `false`.

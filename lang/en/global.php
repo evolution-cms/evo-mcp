@@ -39,7 +39,7 @@ return [
         'disconnected' => ':app disconnected.',
         'not_found' => 'Connection not found.',
         'agent_title' => 'ChatGPT, Claude and other chats',
-        'agent_hint' => 'Copy the address and add it to the chat as a new connector: in Claude under Settings → Connectors → Add custom connector, in ChatGPT under Settings → Apps & Connectors → Create (with developer mode on). Sign in when asked and tick the permissions the chat needs. No token is needed.',
+        'agent_hint' => 'Copy the address and add it to the chat as a new connector: in Claude under Customize → Connectors → Add → Add custom connector, in ChatGPT under Plugins → + → Add custom MCP server, with OAuth as authentication (OpenAI lists this for Business, Enterprise and Edu plans). Sign in when asked and tick the permissions the chat needs. No token is needed.',
         'client_title' => 'Client ID for a chat',
         'client_intro' => 'Some chats (Gemini, Le Chat and others) ask for a client ID and secret instead of signing in on their own.',
         'client_app' => 'App',
@@ -67,6 +67,7 @@ return [
     'settings' => [
         'title' => 'MCP settings',
         'intro' => 'These switches apply to the whole site and are saved to :path. Other options (scopes, limits, allowlists) are edited in that file directly.',
+        'scopes_note' => 'Turning a switch off blocks these calls at once, but tokens and connected apps keep the scopes you granted: they work again as soon as the switch is back on. To take a scope away, revoke the token or disconnect the app on the MCP tokens page.',
         'save' => 'Save settings',
         'saved' => 'Settings saved.',
         'error_write' => 'Could not save :path. Check that the web server can write to it.',

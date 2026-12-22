@@ -39,7 +39,7 @@ return [
         'disconnected' => ':app ayrıldı.',
         'not_found' => 'Qoşulma tapılmadı.',
         'agent_title' => 'ChatGPT, Claude və digər çatlar',
-        'agent_hint' => 'Ünvanı kopyalayın və onu çata yeni konnektor kimi əlavə edin: Claude-da Settings → Connectors → Add custom connector, ChatGPT-də Settings → Apps & Connectors → Create (tərtibatçı rejimi aktiv olmalıdır). Soruşulduqda daxil olun və çatın ehtiyac duyduğu səlahiyyətləri qeyd edin. Token tələb olunmur.',
+        'agent_hint' => 'Ünvanı kopyalayın və onu çata yeni konnektor kimi əlavə edin: Claude-da Customize → Connectors → Add → Add custom connector, ChatGPT-də Plugins → + → Add custom MCP server, autentifikasiya üçün OAuth seçin (OpenAI bunu Business, Enterprise və Edu planları üçün göstərir). Soruşulduqda daxil olun və çatın ehtiyac duyduğu səlahiyyətləri qeyd edin. Token tələb olunmur.',
         'client_title' => 'Çat üçün client ID',
         'client_intro' => 'Bəzi çatlar (Gemini, Le Chat və digərləri) özləri daxil olmaq əvəzinə client ID və secret tələb edir.',
         'client_app' => 'Tətbiq',
@@ -67,6 +67,7 @@ return [
     'settings' => [
         'title' => 'MCP parametrləri',
         'intro' => 'Bu açarlar bütün sayta aiddir və :path faylında saxlanılır. Digər parametrlər (scope-lar, limitlər, icazə siyahıları) birbaşa həmin faylda redaktə olunur.',
+        'scopes_note' => 'Açarı söndürmək bu çağırışları dərhal bloklayır, lakin tokenlər və qoşulmuş tətbiqlər verdiyiniz scope-ları saxlayır: açar yenidən yandırılan kimi onlar yenə işləyir. Scope-u geri almaq üçün «MCP tokenləri» səhifəsində tokeni ləğv edin və ya tətbiqi ayırın.',
         'save' => 'Parametrləri saxla',
         'saved' => 'Parametrlər saxlanıldı.',
         'error_write' => ':path saxlanıla bilmədi. Veb serverin bu fayla yaza bildiyini yoxlayın.',

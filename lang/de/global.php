@@ -39,7 +39,7 @@ return [
         'disconnected' => ':app wurde getrennt.',
         'not_found' => 'Verbindung nicht gefunden.',
         'agent_title' => 'ChatGPT, Claude und andere Chats',
-        'agent_hint' => 'Kopieren Sie die Adresse und fügen Sie sie dem Chat als neuen Connector hinzu: in Claude unter Settings → Connectors → Add custom connector, in ChatGPT unter Settings → Apps & Connectors → Create (mit aktiviertem Entwicklermodus). Melden Sie sich an, wenn Sie dazu aufgefordert werden, und setzen Sie Häkchen bei den Berechtigungen, die der Chat braucht. Ein Token ist nicht nötig.',
+        'agent_hint' => 'Kopieren Sie die Adresse und fügen Sie sie dem Chat als neuen Connector hinzu: in Claude unter Customize → Connectors → Add → Add custom connector, in ChatGPT unter Plugins → + → Add custom MCP server, mit OAuth als Authentifizierung (laut OpenAI für die Tarife Business, Enterprise und Edu). Melden Sie sich an, wenn Sie dazu aufgefordert werden, und setzen Sie Häkchen bei den Berechtigungen, die der Chat braucht. Ein Token ist nicht nötig.',
         'client_title' => 'Client-ID für einen Chat',
         'client_intro' => 'Manche Chats (Gemini, Le Chat und andere) verlangen eine Client-ID und ein Secret, statt sich selbst anzumelden.',
         'client_app' => 'App',
@@ -67,6 +67,7 @@ return [
     'settings' => [
         'title' => 'MCP-Einstellungen',
         'intro' => 'Diese Schalter gelten für die gesamte Website und werden in :path gespeichert. Weitere Optionen (Scopes, Limits, Allowlists) werden direkt in dieser Datei bearbeitet.',
+        'scopes_note' => 'Wenn Sie einen Schalter ausschalten, werden diese Aufrufe sofort blockiert, aber Tokens und verbundene Apps behalten die von Ihnen erteilten Scopes: Sie funktionieren wieder, sobald der Schalter eingeschaltet ist. Um einen Scope zu entziehen, widerrufen Sie das Token oder trennen Sie die App auf der Seite „MCP-Tokens“.',
         'save' => 'Einstellungen speichern',
         'saved' => 'Einstellungen gespeichert.',
         'error_write' => ':path konnte nicht gespeichert werden. Prüfen Sie, ob der Webserver in die Datei schreiben darf.',

@@ -459,7 +459,11 @@ foreach ($targets as $target) {
     }
 
     $actual = toolNames($tools);
-    $missing = array_values(array_diff($canonicalTools, $actual));
+    // Write tools are listed only while the site has them on: all of them or none.
+    $expected = preg_grep('/^evo\.write\./', $actual) === []
+        ? preg_grep('/^evo\.write\./', $canonicalTools, PREG_GREP_INVERT)
+        : $canonicalTools;
+    $missing = array_values(array_diff($expected, $actual));
     if ($missing !== []) {
         fail("{$label} tools/list missing canonical tools: " . implode(', ', $missing));
     }

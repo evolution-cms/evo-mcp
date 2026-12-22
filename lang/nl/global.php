@@ -39,7 +39,7 @@ return [
         'disconnected' => ':app is ontkoppeld.',
         'not_found' => 'Koppeling niet gevonden.',
         'agent_title' => 'ChatGPT, Claude en andere chats',
-        'agent_hint' => 'Kopieer het adres en voeg het aan de chat toe als nieuwe connector: in Claude via Settings → Connectors → Add custom connector, in ChatGPT via Settings → Apps & Connectors → Create (met de ontwikkelaarsmodus aan). Meld u aan wanneer erom wordt gevraagd en vink de rechten aan die de chat nodig heeft. Een token is niet nodig.',
+        'agent_hint' => 'Kopieer het adres en voeg het aan de chat toe als nieuwe connector: in Claude via Customize → Connectors → Add → Add custom connector, in ChatGPT via Plugins → + → Add custom MCP server, met OAuth als authenticatie (OpenAI vermeldt dit voor de abonnementen Business, Enterprise en Edu). Meld u aan wanneer erom wordt gevraagd en vink de rechten aan die de chat nodig heeft. Een token is niet nodig.',
         'client_title' => 'Client-ID voor een chat',
         'client_intro' => 'Sommige chats (Gemini, Le Chat en andere) vragen om een client-ID en een secret in plaats van zelf aan te melden.',
         'client_app' => 'App',
@@ -67,6 +67,7 @@ return [
     'settings' => [
         'title' => 'MCP-instellingen',
         'intro' => 'Deze schakelaars gelden voor de hele site en worden opgeslagen in :path. Overige opties (scopes, limieten, toegestane lijsten) bewerkt u rechtstreeks in dat bestand.',
+        'scopes_note' => 'Als u een schakelaar uitzet, worden deze aanroepen direct geblokkeerd, maar tokens en gekoppelde apps behouden de scopes die u hebt verleend: ze werken weer zodra de schakelaar weer aanstaat. Wilt u een scope intrekken, trek dan het token in of ontkoppel de app op de pagina ‘MCP-tokens’.',
         'save' => 'Instellingen opslaan',
         'saved' => 'Instellingen opgeslagen.',
         'error_write' => ':path kon niet worden opgeslagen. Controleer of de webserver naar het bestand kan schrijven.',
